@@ -1,0 +1,438 @@
+% References for the thesis (BibTeX, apacite style).
+% Written 2026-11-28 from memory and the arXiv pages; CHECK every entry
+% (authors, pages, DOI) against the publisher's page before submission.
+% If Overleaf already has a references.bib, merge the two by key.
+
+% ---- Volume rendering ---------------------------------------------------
+@article{levoy1988display,
+  author  = {Levoy, Marc},
+  title   = {Display of Surfaces from Volume Data},
+  journal = {IEEE Computer Graphics and Applications},
+  year    = {1988},
+  volume  = {8},
+  number  = {3},
+  pages   = {29--37},
+  doi     = {10.1109/38.511}
+}
+
+@inproceedings{drebin1988volume,
+  author    = {Drebin, Robert A. and Carpenter, Loren and Hanrahan, Pat},
+  title     = {Volume Rendering},
+  booktitle = {Proceedings of the 15th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '88)},
+  year      = {1988},
+  pages     = {65--74},
+  doi       = {10.1145/54852.378484}
+}
+
+@article{max1995optical,
+  author  = {Max, Nelson},
+  title   = {Optical Models for Direct Volume Rendering},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {1995},
+  volume  = {1},
+  number  = {2},
+  pages   = {99--108},
+  doi     = {10.1109/2945.468400}
+}
+
+@book{engel2006realtime,
+  author    = {Engel, Klaus and Hadwiger, Markus and Kniss, Joe M. and Rezk-Salama, Christof and Weiskopf, Daniel},
+  title     = {Real-Time Volume Graphics},
+  publisher = {A K Peters},
+  address   = {Wellesley, MA},
+  year      = {2006}
+}
+
+@inproceedings{kruger2003acceleration,
+  author    = {Kr{\"u}ger, Jens and Westermann, R{\"u}diger},
+  title     = {Acceleration Techniques for {GPU}-based Volume Rendering},
+  booktitle = {Proceedings of IEEE Visualization 2003},
+  year      = {2003},
+  pages     = {287--292}
+}
+
+@book{schroeder2006vtk,
+  author    = {Schroeder, Will and Martin, Ken and Lorensen, Bill},
+  title     = {The Visualization Toolkit: An Object-Oriented Approach to 3{D} Graphics},
+  edition   = {4},
+  publisher = {Kitware},
+  year      = {2006}
+}
+
+% ---- Transfer-function design -------------------------------------------
+@article{ljung2016state,
+  author  = {Ljung, Patric and Kr{\"u}ger, Jens and Gr{\"o}ller, Eduard and Hadwiger, Markus and Hansen, Charles D. and Ynnerman, Anders},
+  title   = {State of the Art in Transfer Functions for Direct Volume Rendering},
+  journal = {Computer Graphics Forum},
+  year    = {2016},
+  volume  = {35},
+  number  = {3},
+  pages   = {669--691},
+  doi     = {10.1111/cgf.12934}
+}
+
+@article{pfister2001bakeoff,
+  author  = {Pfister, Hanspeter and Lorensen, Bill and Bajaj, Chandrajit and Kindlmann, Gordon and Schroeder, Will and Avila, Lisa Sobierajski and Martin, Ken and Machiraju, Raghu and Lee, Jinho},
+  title   = {The Transfer Function Bake-Off},
+  journal = {IEEE Computer Graphics and Applications},
+  year    = {2001},
+  volume  = {21},
+  number  = {3},
+  pages   = {16--22},
+  doi     = {10.1109/38.920623}
+}
+
+@inproceedings{kindlmann1998semi,
+  author    = {Kindlmann, Gordon and Durkin, James W.},
+  title     = {Semi-Automatic Generation of Transfer Functions for Direct Volume Rendering},
+  booktitle = {Proceedings of the IEEE Symposium on Volume Visualization},
+  year      = {1998},
+  pages     = {79--86}
+}
+
+@article{kniss2002multidimensional,
+  author  = {Kniss, Joe and Kindlmann, Gordon and Hansen, Charles},
+  title   = {Multidimensional Transfer Functions for Interactive Volume Rendering},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2002},
+  volume  = {8},
+  number  = {3},
+  pages   = {270--285},
+  doi     = {10.1109/TVCG.2002.1021579}
+}
+
+@inproceedings{hadwiger2003twolevel,
+  author    = {Hadwiger, Markus and Berger, Christoph and Hauser, Helwig},
+  title     = {High-Quality Two-Level Volume Rendering of Segmented Data Sets on Consumer Graphics Hardware},
+  booktitle = {Proceedings of IEEE Visualization 2003},
+  year      = {2003},
+  pages     = {301--308}
+}
+
+@article{correa2008size,
+  author  = {Correa, Carlos and Ma, Kwan-Liu},
+  title   = {Size-based Transfer Functions: A New Volume Exploration Technique},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2008},
+  volume  = {14},
+  number  = {6},
+  pages   = {1380--1387},
+  doi     = {10.1109/TVCG.2008.162}
+}
+
+@article{correa2011visibility,
+  author  = {Correa, Carlos D. and Ma, Kwan-Liu},
+  title   = {Visibility Histograms and Visibility-Driven Transfer Functions},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2011},
+  volume  = {17},
+  number  = {2},
+  pages   = {192--204},
+  doi     = {10.1109/TVCG.2010.35}
+}
+
+@article{ruiz2011automatic,
+  author  = {Ruiz, Marc and Bardera, Anton and Boada, Imma and Viola, Ivan and Feixas, Miquel and Sbert, Mateu},
+  title   = {Automatic Transfer Functions Based on Informational Divergence},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2011},
+  volume  = {17},
+  number  = {12},
+  pages   = {1932--1941},
+  doi     = {10.1109/TVCG.2011.173}
+}
+
+% ---- Learning and optimisation for transfer functions -------------------
+@inproceedings{he1996stochastic,
+  author    = {He, Taosong and Hong, Lichan and Kaufman, Arie and Pfister, Hanspeter},
+  title     = {Generation of Transfer Functions with Stochastic Search Techniques},
+  booktitle = {Proceedings of IEEE Visualization '96},
+  year      = {1996},
+  pages     = {227--234}
+}
+
+@article{berger2019generative,
+  author  = {Berger, Matthew and Li, Jixian and Levine, Joshua A.},
+  title   = {A Generative Model for Volume Rendering},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2019},
+  volume  = {25},
+  number  = {4},
+  pages   = {1636--1650},
+  doi     = {10.1109/TVCG.2018.2816059}
+}
+
+@article{weiss2022differentiable,
+  author  = {Weiss, Sebastian and Westermann, R{\"u}diger},
+  title   = {Differentiable Direct Volume Rendering},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2022},
+  volume  = {28},
+  number  = {1},
+  pages   = {562--572},
+  doi     = {10.1109/TVCG.2021.3114769}
+}
+
+% ---- Language and volume rendering (closest work) -----------------------
+@misc{jeong2024text,
+  author        = {Jeong, Sangwon and Li, Jixian and Johnson, Christopher and Liu, Shusen and Berger, Matthew},
+  title         = {Text-based Transfer Function Design for Semantic Volume Rendering},
+  year          = {2024},
+  eprint        = {2406.15634},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2406.15634; IEEE VIS 2024 (short paper)}
+}
+
+@misc{wang2025intuitf,
+  author        = {Wang, Yiyao and Pan, Bo and Wang, Ke and Liu, Han and Mao, Jinyuan and Liu, Yuxin and Zhu, Minfeng and Huang, Xiuqi and Chen, Weifeng and Zhang, Bo and Chen, Wei},
+  title         = {{IntuiTF}: {MLLM}-Guided Transfer Function Optimization for Direct Volume Rendering},
+  year          = {2025},
+  eprint        = {2506.18407},
+  archivePrefix = {arXiv},
+  howpublished  = {arXiv:2506.18407}
+}
+
+@article{ai2026nli4volvis,
+  author  = {Ai, Kuangshi and Tang, Kaiyuan and Wang, Chaoli},
+  title   = {{NLI4VolVis}: Natural Language Interaction for Volume Visualization via {LLM} Multi-Agents and Editable 3{D} {G}aussian Splatting},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2026},
+  volume  = {32},
+  number  = {1},
+  note    = {IEEE VIS 2025; arXiv:2507.12621}
+}
+
+@article{kerbl2023gaussian,
+  author  = {Kerbl, Bernhard and Kopanas, Georgios and Leimk{\"u}hler, Thomas and Drettakis, George},
+  title   = {3{D} {G}aussian Splatting for Real-Time Radiance Field Rendering},
+  journal = {ACM Transactions on Graphics},
+  year    = {2023},
+  volume  = {42},
+  number  = {4},
+  pages   = {139:1--139:14},
+  doi     = {10.1145/3592433}
+}
+
+@inproceedings{radford2021clip,
+  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
+  title     = {Learning Transferable Visual Models From Natural Language Supervision},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {139},
+  pages     = {8748--8763},
+  year      = {2021}
+}
+
+% ---- Natural-language interfaces ----------------------------------------
+@article{narechania2021nl4dv,
+  author  = {Narechania, Arpit and Srinivasan, Arjun and Stasko, John},
+  title   = {{NL4DV}: A Toolkit for Generating Analytic Specifications for Data Visualization from Natural Language Queries},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2021},
+  volume  = {27},
+  number  = {2},
+  pages   = {369--379},
+  doi     = {10.1109/TVCG.2020.3030378}
+}
+
+@article{shen2023nli,
+  author  = {Shen, Leixian and Shen, Enya and Luo, Yuyu and Yang, Xiaocong and Hu, Xuming and Zhang, Xiongshuai and Tai, Zhiwei and Wang, Jianmin},
+  title   = {Towards Natural Language Interfaces for Data Visualization: A Survey},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2023},
+  volume  = {29},
+  number  = {6},
+  pages   = {3121--3144},
+  doi     = {10.1109/TVCG.2022.3148007}
+}
+
+@inproceedings{brown2020gpt3,
+  author    = {Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and Kaplan, Jared D. and Dhariwal, Prafulla and others},
+  title     = {Language Models are Few-Shot Learners},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  pages     = {1877--1901},
+  year      = {2020}
+}
+
+@inproceedings{radford2023whisper,
+  author    = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
+  title     = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {202},
+  pages     = {28492--28518},
+  year      = {2023}
+}
+
+@inproceedings{leviathan2023speculative,
+  author    = {Leviathan, Yaniv and Kalman, Matan and Matias, Yossi},
+  title     = {Fast Inference from Transformers via Speculative Decoding},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {202},
+  pages     = {19274--19286},
+  year      = {2023}
+}
+
+% ---- Reinforcement learning ---------------------------------------------
+@book{sutton2018reinforcement,
+  author    = {Sutton, Richard S. and Barto, Andrew G.},
+  title     = {Reinforcement Learning: An Introduction},
+  edition   = {2},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2018}
+}
+
+@book{lattimore2020bandit,
+  author    = {Lattimore, Tor and Szepesv{\'a}ri, Csaba},
+  title     = {Bandit Algorithms},
+  publisher = {Cambridge University Press},
+  year      = {2020}
+}
+
+@inproceedings{haarnoja2018sac,
+  author    = {Haarnoja, Tuomas and Zhou, Aurick and Abbeel, Pieter and Levine, Sergey},
+  title     = {Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {80},
+  pages     = {1861--1870},
+  year      = {2018}
+}
+
+@article{raffin2021sb3,
+  author  = {Raffin, Antonin and Hill, Ashley and Gleave, Adam and Kanervisto, Anssi and Ernestus, Maximilian and Dormann, Noah},
+  title   = {Stable-Baselines3: Reliable Reinforcement Learning Implementations},
+  journal = {Journal of Machine Learning Research},
+  year    = {2021},
+  volume  = {22},
+  number  = {268},
+  pages   = {1--8}
+}
+
+@inproceedings{andrychowicz2017her,
+  author    = {Andrychowicz, Marcin and Wolski, Filip and Ray, Alex and Schneider, Jonas and Fong, Rachel and Welinder, Peter and McGrew, Bob and Tobin, Josh and Abbeel, Pieter and Zaremba, Wojciech},
+  title     = {Hindsight Experience Replay},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+@article{sutton1991dyna,
+  author  = {Sutton, Richard S.},
+  title   = {Dyna, an Integrated Architecture for Learning, Planning, and Reacting},
+  journal = {ACM SIGART Bulletin},
+  year    = {1991},
+  volume  = {2},
+  number  = {4},
+  pages   = {160--163},
+  doi     = {10.1145/122344.122377}
+}
+
+@inproceedings{deisenroth2011pilco,
+  author    = {Deisenroth, Marc Peter and Rasmussen, Carl Edward},
+  title     = {{PILCO}: A Model-Based and Data-Efficient Approach to Policy Search},
+  booktitle = {Proceedings of the 28th International Conference on Machine Learning (ICML)},
+  pages     = {465--472},
+  year      = {2011}
+}
+
+@inproceedings{heess2015svg,
+  author    = {Heess, Nicolas and Wayne, Greg and Silver, David and Lillicrap, Timothy and Erez, Tom and Tassa, Yuval},
+  title     = {Learning Continuous Control Policies by Stochastic Value Gradients},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {28},
+  year      = {2015}
+}
+
+@inproceedings{chua2018pets,
+  author    = {Chua, Kurtland and Calandra, Roberto and McAllister, Rowan and Levine, Sergey},
+  title     = {Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {31},
+  year      = {2018}
+}
+
+@inproceedings{kurutach2018metrpo,
+  author    = {Kurutach, Thanard and Clavera, Ignasi and Duan, Yan and Tamar, Aviv and Abbeel, Pieter},
+  title     = {Model-Ensemble Trust-Region Policy Optimization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2018}
+}
+
+@inproceedings{janner2019mbpo,
+  author    = {Janner, Michael and Fu, Justin and Zhang, Marvin and Levine, Sergey},
+  title     = {When to Trust Your Model: Model-Based Policy Optimization},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  year      = {2019}
+}
+
+@inproceedings{hafner2020dreamer,
+  author    = {Hafner, Danijar and Lillicrap, Timothy and Ba, Jimmy and Norouzi, Mohammad},
+  title     = {Dream to Control: Learning Behaviors by Latent Imagination},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2020}
+}
+
+@inproceedings{lakshminarayanan2017ensembles,
+  author    = {Lakshminarayanan, Balaji and Pritzel, Alexander and Blundell, Charles},
+  title     = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+@inproceedings{kingma2015adam,
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  title     = {Adam: A Method for Stochastic Optimization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2015}
+}
+
+% ---- Data, statistics, VR ------------------------------------------------
+@article{wasserthal2023totalsegmentator,
+  author  = {Wasserthal, Jakob and Breit, Hanns-Christian and Meyer, Manfred T. and Pradella, Maurice and Hinck, Daniel and Sauter, Alexander W. and Heye, Tobias and Boll, Daniel T. and Cyriac, Joshy and Yang, Shan and Bach, Michael and Segeroth, Martin},
+  title   = {{TotalSegmentator}: Robust Segmentation of 104 Anatomic Structures in {CT} Images},
+  journal = {Radiology: Artificial Intelligence},
+  year    = {2023},
+  volume  = {5},
+  number  = {5},
+  pages   = {e230024},
+  doi     = {10.1148/ryai.230024}
+}
+
+@article{wilcoxon1945individual,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  year    = {1945},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  doi     = {10.2307/3001968}
+}
+
+@article{guenter2012foveated,
+  author  = {Guenter, Brian and Finch, Mark and Drucker, Steven and Tan, Desney and Snyder, John},
+  title   = {Foveated 3{D} Graphics},
+  journal = {ACM Transactions on Graphics},
+  year    = {2012},
+  volume  = {31},
+  number  = {6},
+  pages   = {164:1--164:10},
+  doi     = {10.1145/2366145.2366183}
+}
+
+@article{wheeler2018vtkunity,
+  author  = {Wheeler, Gavin and Deng, Shujie and Toussaint, Nicolas and Pushparajah, Kuberan and Schnabel, Julia A. and Simpson, John M. and Gomez, Alberto},
+  title   = {Virtual Interaction and Visualisation of 3{D} Medical Imaging Data with {VTK} and {Unity}},
+  journal = {Healthcare Technology Letters},
+  year    = {2018},
+  volume  = {5},
+  number  = {5},
+  pages   = {148--153},
+  doi     = {10.1049/htl.2018.5064}
+}

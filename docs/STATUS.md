@@ -1,8 +1,8 @@
-# Status — 2026-10-19, updated 2026-11-26
+# Status — 2026-10-19, updated 2026-11-28
 
 Snapshot after the switch to model-based RL, task v2 and v3, the instruction
 parser work, planning through the learned model, and the second VR lab
-session. Submission: January 2027. The previous version of this file
+session. Submission: end of February 2027 (freeze mid-January). The previous version of this file
 (2026-10-14, SAC era, E1–E5) is in git history (`git show ab5be0b:docs/STATUS.md`);
 its open problems are resolved or superseded as listed under "Since 10-14".
 
@@ -14,7 +14,9 @@ ceilings, 3 seeds) it closes about half the distance to the goal alone
 (0.47–0.48), 0.62–0.65 when its answer is refined by planning through its
 own learned model (no renders, ~0.2 s), 0.77–0.78 with 30 renders of search
 on top — level with 200 renders of search from scratch (0.70, p = 0.14–0.9)
-— and 0.90–0.92 with 200. Model-free SAC never got past 0.09. The viewer
+— and 0.90–0.92 with 200. Model-free SAC on the same task and render
+budget answers 0.15–0.16 (0.22–0.30 with twice the budget), and its answer
+is no better a start for search than the task start (+ 200: 0.69–0.77). The viewer
 runs the same pipeline on desktop and in a standalone VR headset at 57–58 fps
 head-on. On 92 further held-out patients (statistics over patients), the
 frozen viewer model and a fresh three-seed retrain give the same picture:
@@ -55,6 +57,7 @@ synthetic scans).
 | 11-13 | **Larger held-out splits**: `val_extra` (32) / `test_extra` (60) patients from the full TotalSegmentator v2; frozen v3c seed 1 evaluated once; statistics over patients | `experiments/2026-11-14-larger-held-out-splits.md` |
 | 11-14 | **Fresh retrain** (`out/rl_mb_v3d`, Leipzig PC, 8 h 10): three new seeds reproduce v3c within ±0.04 on every arm of the extra splits | same |
 | 11-15 | **Unlabelled shell without the lungs peak** (`transfer.UNLABELLED_PEAKS` = skeleton, soft; `static/tf_table.js`): unlabelled voxels at lung density are air (around the body, scanner field of view, bowel gas), and "show only lungs" / "more lungs" drew them as a blue box. A task change: "other" at the start 19 % → 16 % (ts_s0477). Frozen v3c seed 1, 120 paired val_extra episodes: no significant change (planning + 30 0.71 → 0.69, p = 0.26; planning + 200 0.91 → 0.87, p = 0.08, over patients; median paired difference ≈ 0). Every table above was scored with the old shell | this commit; parser fixes from the same session in `fbc8f21`, `e38bc31` |
+| 11-28 | **SAC on task v3** (fair baseline: same episodes, action, 150k / 300k renders, 3 seeds): answer 0.15–0.16 / 0.22–0.30 vs model-based 0.47–0.48; + 200 renders 0.69–0.77 vs 0.88–0.92. **Frozen model on the new shell**, all splits: planning loses most (test_extra 0.63 → 0.55), planning + 30 falls behind search 200 from the start on test_extra (p = 0.033); thesis numbers stay old-shell, decision open. GPU evaluation: memory leak in `visibility.py` fixed (at most 4 models on the device) | `experiments/2026-11-28-sac-v3.md` |
 | 10-23 | Occluders as keep-repair candidates: never changes the final answer — the goal itself asks for the occluder fade; left off | `experiments/2026-10-23-keep-repair-occluders.md` |
 
 The 10-14 TODO list, item by item:

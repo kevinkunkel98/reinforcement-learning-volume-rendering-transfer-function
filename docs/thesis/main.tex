@@ -2,12 +2,12 @@
 % Master's thesis — Universität Leipzig, Institut für Informatik
 %
 % Based on a template by Daniel San Martín Reyes (USM format).
-% Adapted for Leipzig: A4 paper, German front matter, Selbstständigkeits-
-% erklärung, Leipzig title page.
+% Adapted for Leipzig: A4 paper, Leipzig title page (German), declaration
+% of authorship (English).
 %
 % Structure:
 %   One file. Images go in figures/ (optional: a missing image shows as a
-%   grey placeholder box). references.bib is optional until you cite.
+%   grey placeholder box). references.bib sits next to main.tex.
 %
 % Compile with pdfLaTeX + BibTeX.
 %
@@ -64,6 +64,10 @@
 %   "Learning to Edit Transfer Functions from Natural-Language Instructions
 %    with Model-Based Reinforcement Learning for Interactive and Immersive
 %    Medical Volume Rendering"
+% TODO title: "Human-Preferred" promises preference learning, which the thesis
+% does not do (yet). Discuss with Scheuermann, e.g. "Learning to Edit Transfer
+% Functions from Spoken Instructions: Model-Based Reinforcement Learning for
+% Interactive Medical Volume Rendering".
 \newcommand{\thesisTitle}{Learning Human-Preferred Transfer-Function
                           Adjustments for Interactive Medical Volume Rendering}
 \newcommand{\thesisAuthor}{Kevin Kunkel}
@@ -138,26 +142,33 @@
 % =========================================================================
 % FRONT MATTER
 % =========================================================================
+\newgeometry{top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm}
 \begin{titlepage}
   \centering
-  \IfFileExists{figures/leipzig-logo.png}{\includegraphics[width=0.45\linewidth]{figures/leipzig-logo.png}\par}{}
-  \vspace*{1.0cm}
-  {\large Universität Leipzig\\Fakultät für Mathematik und Informatik\\Institut für Informatik\par}
-  \vspace{1.6cm}
+  \IfFileExists{figures/leipzig-logo.png}{\includegraphics[width=0.38\linewidth]{figures/leipzig-logo.png}\par}{}
+  \vspace{0.6cm}
+  {\normalsize Universität Leipzig\\Fakultät für Mathematik und Informatik\\Institut für Informatik\par}
+  \vspace{1.2cm}
   {\LARGE\bfseries \thesisTitle\par}
-  \vspace{1.0cm}
-  % Four instructions and what the viewer renders for them (one CT scan,
-  % policy + planning + 200-render refine): docs/thesis/scripts/make_title_strip.py
-  \maybegraphic[width=\linewidth]{figures/title_renders.png}\par
-  \vspace{1.0cm}
-  {\large Masterarbeit\\[0.3em] \thesisProgramme\par}
-  \vspace{1.0cm}
-  {\large vorgelegt von\\[0.3em] \textbf{\thesisAuthor}\\ Matrikelnummer \thesisMatriculation\par}
+  \vspace{0.9cm}
+  % One CT scan, four spoken edits as the viewer answers them, each with its
+  % transfer function below (in the style of the T2TF teaser, Jeong et al. 2024):
+  % docs/thesis/scripts/make_title_strip.py
+  \maybegraphic[width=\linewidth, height=7.2cm, keepaspectratio]{figures/title_renders.png}\par
+  \vspace{0.9cm}
+  {\large Masterarbeit\\[0.2em] {\normalsize \thesisProgramme}\par}
+  \vspace{0.6cm}
+  {\normalsize vorgelegt von\\[0.2em] {\large\bfseries \thesisAuthor}\\[0.1em] Matrikelnummer \thesisMatriculation\par}
   \vfill
-  {\large Betreuer:\\ \thesisSupervisorOne\\ \thesisSupervisorTwo\\ \thesisSupervisorThree\par}
-  \vspace{0.8cm}
-  {\large Leipzig, \thesisDate\par}
+  {\normalsize
+  \begin{tabular}{@{}r@{\quad}l@{}}
+    Betreuer: & \thesisSupervisorOne \\
+              & \thesisSupervisorTwo \\
+              & \thesisSupervisorThree \\[0.6em]
+              & Leipzig, \thesisDate
+  \end{tabular}\par}
 \end{titlepage}
+\restoregeometry
 
 \newgeometry{top=2.5cm, bottom=2.5cm, inner=3.5cm, outer=2.5cm,
              headheight=15pt, headsep=0.5cm, includehead}
@@ -166,7 +177,7 @@
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-\plan{One paragraph, about 200 words: the problem (transfer functions are hard to design, impossible to edit by hand in VR), the approach (a measurable instruction task and a model-based RL policy refined by planning), the main result with numbers (e.g.\ test attainment 0.77 with 30 renders, level with 200 renders of search from scratch; 0.91 with 200), and the system (voice-driven editing in a standalone VR headset at about 58\,fps).}
+\plan{One paragraph, about 200 words: the problem (transfer functions are hard to design, impossible to edit by hand in VR), the approach (a measurable instruction task and a model-based RL policy refined by planning), the main result with numbers (e.g.\ test attainment 0.77 with 30 renders, level with 200 renders of search from scratch; 0.91 with 200; confirmed on 92 further unseen patients), what is new (learned once and answered in one forward pass, where earlier text-driven methods optimise every request from scratch for minutes), and the system (voice to image in about 0.4\,s; a standalone VR headset at about 58\,fps).}
 \keywords{volume rendering, transfer function, reinforcement learning, natural language, virtual reality}
 
 \vspace{1.5em}
@@ -211,11 +222,13 @@
 \plan{State the problem formally in one paragraph: given a CT volume with organ labels, the current transfer function and an instruction, produce a new transfer function whose rendered image fulfils the instruction. Then list the research questions explicitly; every later chapter should answer one of them.}
 
 \begin{description}
-  \item[RQ1] Can reinforcement learning learn to edit transfer functions from instructions at all, and on patients it has never seen? \hfill (\cref{sec:eval-main})
-  \item[RQ2] Which learning formulation works -- model-free or model-based -- and why does the other fail? \hfill (\cref{sec:eval-modelfree,sec:eval-ablations})
+  \item[RQ1] Can reinforcement learning learn to edit transfer functions from instructions at all, and on patients it has never seen? \hfill (\cref{sec:eval-main,sec:eval-extra})
+  \item[RQ2] Which learning formulation learns the task with a given budget of renders -- model-free or model-based -- and why? \hfill (\cref{sec:eval-modelfree,sec:eval-ablations})
   \item[RQ3] How does the learned policy compare to, and combine with, black-box search over the same objective? \hfill (\cref{sec:eval-search})
-  \item[RQ4] Does the system run interactively, including in a standalone VR headset? \hfill (\cref{sec:eval-vr})
+  \item[RQ4] Does the system run interactively, from speech to image and in a standalone VR headset? \hfill (\cref{sec:eval-interactive})
   \item[RQ5] Do people judge the results as matching what they asked for? \hfill (\cref{sec:eval-user})
+  % Keep RQ5 only if the user study runs before the freeze (mid-January);
+  % otherwise drop it here, in Figure 1 ("rated by people") and in Section 7.10.
 \end{description}
 
 \section{Contributions}
@@ -225,13 +238,14 @@
 \begin{itemize}
   \item A measurable formulation of instruction-driven transfer-function editing: per-organ visibility, goals, attainment and reachability (\cref{ch:task}).
   \item A model-based RL method that learns a renderer model and trains the policy through it, refined at use time by planning through the learned model (\cref{ch:method}).
-  \item An evaluation on held-out patients against model-free RL and search baselines, with paired significance tests over seeds (\cref{ch:evaluation}).
+  \item Amortised transfer-function design from language: trained once, the policy answers a new instruction on an unseen patient in one forward pass plus 0.1--0.2\,s of planning, without a render -- where earlier text-driven methods optimise every request from scratch over hundreds of renders (\cref{ch:related,sec:eval-interactive}).
+  \item An evaluation on 6 + 92 held-out patients against model-free RL with the same render budget and against search from scratch, with paired significance tests over seeds and patients (\cref{ch:evaluation}).
   \item An end-to-end system -- speech, instruction parser, policy, desktop and standalone-VR rendering (\cref{ch:system}).
 \end{itemize}
 
 \section{Thesis Outline}
 \label{sec:intro-outline}
-\plan{One sentence per chapter. Keep it short; the reader uses it as a map.}
+\plan{One sentence per chapter. Keep it short; the reader uses it as a map. Order: foundations (2), related work (3), the task and its measure (4), the model-based method (5), the system as built (6), evaluation -- learning, search, interactivity, people (7), discussion (8).}
 
 % =========================================================================
 \chapter{Volume Rendering and Reinforcement Learning}
@@ -239,7 +253,7 @@
 
 \section{Direct Volume Rendering of CT Data}
 \label{sec:found-dvr}
-\plan{CT intensities in Hounsfield units, ray casting and front-to-back compositing with the emission--absorption model. Introduce the compositing equation here, because ``visibility'' in \cref{sec:task-visibility} is defined on it.}
+\plan{CT intensities in Hounsfield units, ray casting and front-to-back compositing with the emission--absorption model \cite{levoy1988display,drebin1988volume,max1995optical,engel2006realtime}. Introduce the compositing equation here, because ``visibility'' in \cref{sec:task-visibility} is defined on it.}
 
 \begin{equation}
   C = \sum_{i} c_i\,\alpha_i \prod_{j<i} (1-\alpha_j)
@@ -248,7 +262,7 @@
 
 \section{Transfer Functions}
 \label{sec:found-tf}
-\plan{1D transfer functions over HU, label-scoped (per-organ) transfer functions using segmentation masks, and the parameterisation used in this thesis (peaks per class: centre, width, height, colour). Show one transfer function next to its rendering.}
+\plan{1D transfer functions over HU \cite{ljung2016state}, label-scoped (per-organ) transfer functions using segmentation masks \cite{hadwiger2003twolevel}, and the parameterisation used in this thesis (peaks per class: centre, width, height, colour). Show one transfer function next to its rendering.}
 
 \begin{figure}[ht]
   \centering
@@ -260,15 +274,15 @@
 
 \section{Reinforcement Learning}
 \label{sec:found-rl}
-\plan{MDP, policy, return, and the one-step (contextual-bandit) case that the one-shot editing task reduces to. Introduce Soft Actor-Critic briefly, because it is the model-free baseline.}
+\plan{MDP, policy, return, and the one-step (contextual-bandit) case that the one-shot editing task reduces to \cite{sutton2018reinforcement,lattimore2020bandit}. Introduce Soft Actor-Critic \cite{haarnoja2018sac} briefly, because it is the model-free baseline.}
 
 \section{Model-Based Reinforcement Learning}
 \label{sec:found-mbrl}
-\plan{Learned dynamics models, ensembles for uncertainty, Dyna-style data collection, and policy optimisation by backpropagating through a differentiable model. Mention model exploitation (the policy finds the model's errors), which \cref{sec:method-planning} has to deal with.}
+\plan{Learned dynamics models \cite{deisenroth2011pilco,chua2018pets,janner2019mbpo,hafner2020dreamer}, ensembles for uncertainty \cite{lakshminarayanan2017ensembles,kurutach2018metrpo}, Dyna-style data collection \cite{sutton1991dyna}, and policy optimisation by backpropagating through a differentiable model \cite{heess2015svg}. Mention model exploitation (the policy finds the model's errors), which \cref{sec:method-planning} has to deal with.}
 
 \section{Natural-Language Commands for Visualisation}
 \label{sec:found-nl}
-\plan{How a free-text command becomes structured intent: rule grammars versus LLM parsing, and speech recognition as an input source. Keep this short; the parser is a component, not the contribution.}
+\plan{How a free-text command becomes structured intent: rule grammars versus LLM parsing \cite{brown2020gpt3}, and speech recognition as an input source \cite{radford2023whisper}. Keep this short; the parser is a component, not the contribution.}
 
 % =========================================================================
 \chapter{Related Work}
@@ -276,35 +290,37 @@
 
 \section{Transfer-Function Design}
 \label{sec:rel-tf}
-\plan{Manual and semi-automatic design: histogram-based widgets, size and visibility-driven transfer functions, and segmentation-based (label) transfer functions. Visibility-driven work is the closest relative of this thesis's objective, so cover it carefully.}
+\plan{Manual and semi-automatic design \cite{pfister2001bakeoff,ljung2016state}: histogram-based widgets \cite{kindlmann1998semi,kniss2002multidimensional}, size and visibility-driven transfer functions \cite{correa2008size,correa2011visibility,ruiz2011automatic}, and segmentation-based (label) transfer functions \cite{hadwiger2003twolevel}. Visibility-driven work is the closest relative of this thesis's objective, so cover it carefully.}
 
 \section{Learning and Optimisation for Transfer Functions}
 \label{sec:rel-learning}
-\plan{Optimisation and search over transfer functions, neural approaches that predict transfer functions or rendering parameters, and reinforcement learning in visualisation. State that none of them is conditioned on a free-form instruction about organs.}
+\plan{Optimisation and search over transfer functions \cite{he1996stochastic}, neural approaches that predict transfer functions or rendering parameters (differentiable volume rendering \cite{weiss2022differentiable}, surrogate renderers \cite{berger2019generative}), and reinforcement learning in visualisation (so far for viewpoints and cameras, not transfer functions). State that none of them is conditioned on a free-form instruction about organs.}
 
 \section{Language Interfaces for Visualisation}
 \label{sec:rel-language}
-\plan{Natural-language interfaces for charts and for volume rendering, and recent LLM-driven visualisation agents. Contrast their direct ``LLM writes the parameters'' approach with a learned policy that measures what the image shows.}
+\plan{Natural-language interfaces for charts \cite{narechania2021nl4dv,shen2023nli} and for volume rendering, and the three closest works: Jeong et al.\ \cite{jeong2024text} (text-guided transfer functions by optimising a CLIP score through differentiable rendering, about 300 steps per request), IntuiTF \cite{wang2025intuitf} (evolutionary search over transfer functions judged by a multimodal LLM, populations of 10--200 over 30--50 iterations) and NLI4VolVis \cite{ai2026nli4volvis} (LLM agents editing a semantic 3D Gaussian scene \cite{kerbl2023gaussian}). All three optimise or reason per request; this thesis learns once and amortises the search. Contrast also the ``LLM writes the parameters'' approach with a learned policy that measures what the image shows, and say why a CLIP \cite{radford2021clip} score was not used (Jeong et al.\ report that maximising it alone can lead to undesired results).}
 
 \section{Volume Rendering in Virtual Reality}
 \label{sec:rel-vr}
-\plan{Medical volume rendering on head-mounted displays, performance techniques (empty-space skipping, adaptive sampling, foveated rendering), and interaction without mouse and keyboard. This motivates both the voice interface and the renderer work in \cref{sec:sys-vr}.}
+\plan{Medical volume rendering on head-mounted displays \cite{wheeler2018vtkunity}, performance techniques (empty-space skipping and early ray termination \cite{kruger2003acceleration}, adaptive sampling, foveated rendering \cite{guenter2012foveated}), and interaction without mouse and keyboard. This motivates both the voice interface and the renderer work in \cref{sec:sys-vr}.}
 
 \begin{table}[ht]
   \centering
-  \small
-  \caption[Comparison with related approaches]{Positioning of this thesis. Fill one row per closest related work.}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption[Comparison with related approaches]{Positioning of this thesis. ``Learned'': a model trained once answers new requests; ``per request'': what one instruction costs at use time. Check every cell against the papers before submission.}
   \label{tab:rel-comparison}
-  \begin{tabular}{lccccc}
+  \begin{tabular}{lcccccp{3.1cm}}
     \toprule
-    Approach & Instruction input & Organ-aware & Learned & Measures image & VR \\
+    Approach & Language & Organ-aware & Learned & Measures image & VR & Per request \\
     \midrule
-    Manual TF editors        & -- & (\checkmark) & -- & -- & -- \\
-    Visibility-driven TFs    & -- & \checkmark & -- & \checkmark & -- \\
-    LLM visualisation agents & \checkmark & ? & -- & -- & -- \\
-    \textit{\dots}           &  &  &  &  &  \\
+    Manual TF editors        & -- & (\checkmark) & -- & -- & -- & minutes of user time \\
+    Visibility-driven TFs    & -- & \checkmark & -- & \checkmark & -- & one optimisation \\
+    Jeong et al.\ \cite{jeong2024text} & \checkmark & -- & -- & \checkmark & -- & $\sim$300 rendering steps \\
+    IntuiTF \cite{wang2025intuitf} & \checkmark & ? & -- & \checkmark & -- & 10--200 candidates $\times$ 30--50 iterations \\
+    NLI4VolVis \cite{ai2026nli4volvis} & \checkmark & \checkmark & -- & -- & -- & LLM agent calls \\
     \midrule
-    \textbf{This thesis}     & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \textbf{This thesis}     & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & one forward pass + 0.1--0.2\,s planning ($\approx$0.4\,s voice to image) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -315,7 +331,7 @@
 
 \section{Data}
 \label{sec:task-data}
-\plan{TotalSegmentator CT volumes with organ labels, merged into eight classes plus an unlabelled ``other''. Splits by patient, so that validation and test patients are never seen in training; mention the extra training patients for the model-based learner.}
+\plan{TotalSegmentator \cite{wasserthal2023totalsegmentator} CT volumes with organ labels, merged into eight classes plus an unlabelled ``other''. Splits by patient, so that validation and test patients are never seen in training; mention the extra training patients for the model-based learner.}
 
 \begin{table}[ht]
   \centering
@@ -412,7 +428,8 @@
       xlabel={Peak height (log scale)}, ylabel={Shown alone (\% of image)},
       xmin=0.015, xmax=1.3, ymin=0, ymax=19,
       xtick={0.02,0.05,0.1,0.2,0.4,0.7,1.0}, xticklabels={0.02,0.05,0.1,0.2,0.4,0.7,1.0},
-      legend pos=north west, legend style={font=\small, draw=none}, grid=major,
+      legend columns=3, legend style={at={(0.5,1.03)}, anchor=south, font=\small, draw=none,
+        /tikz/every even column/.append style={column sep=1em}}, grid=major,
       grid style={gray!25}, every axis plot/.append style={thick},
     ]
       \addplot+[color=red!65!black, mark=*] coordinates {(0.02,10.3) (0.05,13.6) (0.1,13.0) (0.2,9.8) (0.4,5.5) (0.7,2.7) (1.0,1.5)};
@@ -427,36 +444,7 @@
 
 \section{Task Iterations}
 \label{sec:task-versions}
-\plan{Present v1, v2 and v3 as successive corrections of the task, each motivated by a measured failure (unreachable goals; an unlabelled shell covering half the image; an invisible organ asked to brighten). Stress that results on different task versions are reported side by side, never as one number improving on another.}
-
-\begin{table}[ht]
-  \centering
-  \small
-  \caption[Task versions]{What each task version changed and the measured reason.}
-  \label{tab:task-versions}
-  \begin{tabular}{lp{5.2cm}p{5.2cm}}
-    \toprule
-    Version & Change & Measured reason \\
-    \midrule
-    v1 & first formulation & -- \\
-    v2 & visible-organ start, reachable targets, occluders may fade &
-         a 500-evaluation search reached only 0.49 on v1 (0.82 on v2) \\
-    v3 & unlabelled tissue at 0.2 opacity; brightness only for visible classes; show-only hides fully &
-         ``other'' covered 49\,\% of the image at the start (v3: 27\,\% val, 25\,\% test; medians) \\
-    v3 (fixed ceiling) & ceiling probed at 6 peak heights &
-         soft-tissue ceiling 0.2--2.3\,\% instead of 4--22\,\% \\
-    v3 (shell, 2026-11-15) & unlabelled shell without the lungs peak (skeleton and soft only) &
-         ``show only lungs'' drew the air around the body as a box; ``other'' at the start 19\,\% $\to$ 16\,\% (ts\_s0477); no significant change in attainment (val\_extra, 120 paired episodes) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[ht]
-  \centering
-  \maybegraphic[width=0.9\linewidth]{figures/v2_vs_v3_render.png}
-  \caption[Effect of the task version]{The same instruction answered on task v2 and v3 (start, v2 policy + search, v3 policy + search). Re-render with the final checkpoint.}
-  \label{fig:task-v2-v3}
-\end{figure}
+\plan{One paragraph only: the task was corrected twice, each time because of a measured failure (unreachable goals; an unlabelled shell covering half the image; an invisible organ asked to brighten), and every number in the main text is on the final version. The history, its tables and renders are in \cref{app:task-versions}; results on different versions are never presented as one number improving on another.}
 
 % =========================================================================
 \chapter{Model-Based Reinforcement Learning for Transfer-Function Editing}
@@ -476,7 +464,7 @@
 
 \section{Model-Free Baseline: Soft Actor-Critic}
 \label{sec:method-sac}
-\plan{The one-shot environment, the reward (attainment with a drift charge), and the extensions tried: hindsight relabelling, class balancing, search-distilled pretraining, show-only reward weighting. Keep the detail needed to make the negative result in \cref{sec:eval-modelfree} credible -- this baseline must look like an honest effort.}
+\plan{The fair baseline on the final task: the same one-shot environment, observation and residual action (24 controllable groups) as the model-based policy; reward = attainment clipped to $[-1, 1]$; episodes drawn from a pool built like the model-based data (7500 starts on the 90 training patients, 8 class-balanced instructions each); budget = the 150k real renders the model-based pipeline used, and a run to 300k (twice the budget); three seeds; stable-baselines3 \cite{raffin2021sb3} defaults otherwise. Mention briefly that on task v1 every extension tried (hindsight relabelling \cite{andrychowicz2017her}, class balancing, search-distilled pretraining, show-only reward weighting) stayed near zero (\cref{app:task-versions}). Keep the detail needed to make \cref{sec:eval-modelfree} credible -- this baseline must look like an honest effort.}
 
 \section{A Learned Model of the Renderer}
 \label{sec:method-dynamics}
@@ -529,7 +517,7 @@
 
 \section{Implementation Details}
 \label{sec:method-impl}
-\plan{Hyperparameters in one table, training cost on the hardware used, and where the code lives. Everything needed to reproduce the main result.}
+\plan{Hyperparameters in one table (optimiser: Adam \cite{kingma2015adam}), training cost on the hardware used, and where the code lives. Everything needed to reproduce the main result.}
 
 \begin{table}[ht]
   \centering
@@ -557,7 +545,7 @@
 
 \section{Architecture}
 \label{sec:sys-architecture}
-\plan{Browser front end (vtk.js and a custom WebGL2 ray marcher), Python server (parser, policy, planning, search, visibility measurement), and the data path from a spoken command to an updated transfer function. One architecture diagram.}
+\plan{Browser front end (vtk.js, the web port of VTK \cite{schroeder2006vtk}, and a custom WebGL2 ray marcher), Python server (parser, policy, planning, search, visibility measurement), and the data path from a spoken command to an updated transfer function. One architecture diagram.}
 
 \begin{figure}[ht]
   \centering
@@ -568,81 +556,11 @@
 
 \section{From Speech to Command}
 \label{sec:sys-parser}
-\plan{Speech recognition, the rule grammar and the local LLM parser with fallback, and how refusals and noise are handled. Report the parser evaluation here, with its caveat that the held-out phrases were written by the same author.}
-
-\begin{table}[ht]
-  \centering
-  \small
-  \caption[Parser accuracy]{Instruction parsers on 107 phrases (dev: 57 incl.\ 36 real logged commands; held-out: 50). ``Intent'' ignores strength. ``Before/after'': the parser work of 2026-10-18; ``current'': the code of 2026-11-26 (voice lexicon, later fixes; LLM through llama-server with speculative decoding, answers identical to plain decoding). Hybrid: the rule grammar when it covers every word, else the LLM.}
-  \label{tab:sys-parser}
-  \begin{tabular}{lcccc}
-    \toprule
-    Parser & dev exact & dev intent & held-out exact & held-out intent \\
-    \midrule
-    Rule grammar, before & 40\,\% & 40\,\% & 18\,\% & 26\,\% \\
-    Rule grammar, after  & 100\,\% & 100\,\% & 100\,\% & 100\,\% \\
-    LLM (qwen2.5:7b), before & 81\,\% & 88\,\% & 66\,\% & 74\,\% \\
-    LLM (qwen2.5:7b), after  & 96\,\% & 98\,\% & 88\,\% & 94\,\% \\
-    \midrule
-    Rule grammar, current & 100\,\% & 100\,\% & 100\,\% & 100\,\% \\
-    LLM (qwen2.5:7b), current & 95\,\% & 96\,\% & 92\,\% & 92\,\% \\
-    \textbf{Hybrid, current (viewer)} & \textbf{96\,\%} & \textbf{98\,\%} & \textbf{100\,\%} & \textbf{100\,\%} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \small
-  \caption[Parser accuracy on realistic phrasings]{The realistic phrase set (78 phrases: dev 42 incl.\ logged voice commands, held-out 36), code of 2026-11-26. Written by the developer, so optimistic until tested on other people's phrasings.}
-  \label{tab:sys-parser-realistic}
-  \begin{tabular}{lcccc}
-    \toprule
-    Parser & dev exact & dev intent & held-out exact & held-out intent \\
-    \midrule
-    Rule grammar & 88\,\% & 88\,\% & 100\,\% & 100\,\% \\
-    LLM (qwen2.5:7b) & 81\,\% & 81\,\% & 97\,\% & 97\,\% \\
-    \textbf{Hybrid (viewer)} & \textbf{98\,\%} & \textbf{98\,\%} & \textbf{97\,\%} & \textbf{97\,\%} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\plan{Speech recognition (Whisper \cite{radford2023whisper} on the GPU), the rule grammar and the local LLM parser (llama-server with speculative decoding \cite{leviathan2023speculative}, Ollama as fallback), the hybrid rule (grammar when it covers every word, else the LLM), and how refusals and noise are handled. Describe only; the parser accuracy is in \cref{sec:eval-interactive}.}
 
 \section{Applying a Command}
 \label{sec:sys-apply}
-\plan{What happens per command: policy proposal, planning, warm-started search with a fixed render budget, history and undo, and the latency of each stage. A small latency table belongs here.}
-
-\begin{table}[ht]
-  \centering
-  \small
-  \caption[Command latency]{Latency per stage of one voice command, warm medians on a desktop with an RTX~5080 and a Ryzen~9 9950X3D (2026-11-26). Before: speech recognition and visibility on the CPU, LLM through Ollama. After: both on the GPU, LLM with n-gram speculative decoding, no repeated label-file reads, the browser's transfer function set in one call. The two-stage answer shows the fast answer first; the refine search replaces it.}
-  \label{tab:sys-latency}
-  \begin{tabular}{lrr}
-    \toprule
-    Stage & Before & After \\
-    \midrule
-    Speech to text (Whisper small) & 480--590\,ms & 45--110\,ms \\
-    Parsing, rule grammar & $<1$\,ms & $<1$\,ms \\
-    Parsing, LLM (when used; median) & 185\,ms & 103\,ms \\
-    Goal incl.\ occluder search & 121\,ms & 9\,ms \\
-    Policy proposal & 0.2\,ms & 0.2\,ms \\
-    Planning through the model & 91\,ms & 89\,ms \\
-    Keep repair + colour guard & 45\,ms & 4\,ms \\
-    Server render + readout & 102\,ms & 49\,ms \\
-    Search (200 renders, refine) & 1262\,ms & 115\,ms \\
-    Transfer-function update in the viewer, per image & 1130\,ms & \\
-    \midrule
-    End of speech to refined image (rule parser) & 1.1--2.6\,s & $\approx$0.4\,s \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[ht]
-  \centering
-  % docs/thesis/scripts/make_latency.py
-  \maybegraphic[width=0.9\linewidth]{figures/latency.png}
-  \caption[Latency per stage]{Data of \cref{tab:sys-latency} on a log scale. The viewer's transfer-function update was measured at 1.13\,s per image before the fix and has not been re-measured after it.}
-  \label{fig:sys-latency}
-\end{figure}
+\plan{What happens per command: goal, policy proposal, planning, keep repair and colour guard, the fast answer on screen, then the warm-started search with a fixed render budget that replaces it in the background; history and undo. Describe only; the latency per stage is in \cref{sec:eval-interactive}.}
 
 \section{Volume Rendering in a Standalone Headset}
 \label{sec:sys-vr}
@@ -665,25 +583,31 @@
 
 \section{Experimental Protocol}
 \label{sec:eval-protocol}
-\plan{Fixed sets of 300 episodes per split, identical for every method; three training seeds; median attainment as the headline and median visible change (percentage points of the image moved toward the goal) as the second number. Paired Wilcoxon signed-rank tests over episodes; test split evaluated once per method after all choices were made on val.}
+\plan{Fixed sets of 300 episodes per split, identical for every method; three training seeds; median attainment as the headline and median visible change (percentage points of the image moved toward the goal) as the second number. Paired Wilcoxon signed-rank tests \cite{wilcoxon1945individual} over episodes; test split evaluated once per method after all choices were made on val. Then the two larger splits (92 patients), evaluated once with the frozen model, with tests over patients. Order of the chapter: learning (7.2--7.8), interactivity (7.9), people (7.10).}
 
 \section{Model-Free Reinforcement Learning}
 \label{sec:eval-modelfree}
-\plan{RQ2, first half: SAC with every extension stays near zero, and only doubling training moves it slightly. Present this as a result, not a failure: it motivates the model-based formulation, and the diagnosis (sparse, expensive signal; a third of instructions not improvable under v1) is part of the contribution.}
+\plan{RQ2, first half: SAC on the final task with the model-based render budget and with twice that, against the model-based policy, on the same test episodes -- the answer alone and as the start of a search with 30 and 200 renders. Present the gap as a result: with the same 150k renders the learned model is worth far more than the model-free critic, and an SAC answer is no better a start for the search than the task start itself. The task-v1 history (every SAC variant near zero) is in \cref{app:task-versions}.}
 
+% SAC: out/sac_v3/eval, min-max over seeds 0/1/2 of each seed's median
+% (docs/experiments/2026-11-28-sac-v3.md); same shell as the model-based rows.
+% test_extra (600 episodes) agrees: 150k 0.13-0.16 / 0.32-0.39 / 0.68-0.74,
+% 300k 0.21-0.24 / 0.41-0.42 / 0.73-0.75. Search from the start with 30
+% renders was not measured on test.
 \begin{table}[ht]
   \centering
-  \caption[Model-free vs.\ model-based on task v1]{Task v1, validation, median attainment (3 seeds).}
+  \small
+  \caption[Model-free vs.\ model-based on the final task]{SAC and the model-based policy on the final task, test split (300 episodes), median attainment, range over three seeds. Budget: real renders used in training; the model-based pipeline used 150k.}
   \label{tab:eval-modelfree}
-  \begin{tabular}{lc}
+  \begin{tabular}{lcccc}
     \toprule
-    Method & Median attainment \\
+    Method & Training renders & Answer alone & + search 30 & + search 200 \\
     \midrule
-    SAC, best configuration (E3) & 0.00 \\
-    SAC, all one-change variants (E6--E8) & $\approx$ 0.00 \\
-    SAC, 2$\times$ training (E9) & 0.09 \\
-    Model-based, one Dyna round & 0.19 \\
-    Model-based + closed loop & 0.24 \\
+    SAC & 150k & 0.15--0.16 & 0.33--0.40 & 0.69--0.73 \\
+    SAC & 300k & 0.22--0.30 & 0.42--0.49 & 0.74--0.77 \\
+    Model-based policy & 150k & 0.47--0.48 & 0.66--0.67 & 0.88--0.89 \\
+    Model-based policy + planning & 150k & 0.62--0.65 & 0.77--0.78 & 0.90--0.92 \\
+    Search from the start & -- & 0 & & 0.70 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -734,23 +658,31 @@
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-      ybar, width=\linewidth, height=6cm, bar width=7pt,
-      ylabel={Median attainment (test)}, ymin=0, ymax=1,
+      ybar, width=\linewidth, height=6.2cm, bar width=8pt, enlarge x limits=0.12,
+      ylabel={Median attainment (test)}, ymin=0, ymax=1.12, ytick={0,0.2,...,1},
       symbolic x coords={policy, plan, plan+30, plan+200, search200},
-      xticklabels={policy, + planning, + planning + 30, + planning + 200, search 200},
-      xtick=data, x tick label style={font=\small},
-      legend style={at={(0.02,0.98)}, anchor=north west, font=\small},
-      nodes near coords, every node near coord/.append style={font=\tiny, rotate=90, anchor=west},
+      xticklabels={policy, {+ planning}, {+ planning\\+ 30 renders}, {+ planning\\+ 200 renders},
+        {search from\\the start, 200}},
+      xtick=data, x tick label style={font=\small, align=center, text width=2.2cm},
+      legend columns=3, legend style={at={(0.5,1.02)}, anchor=south, font=\small, draw=none,
+        /tikz/every even column/.append style={column sep=1em}},
+      ymajorgrids, grid style={gray!25},
+      nodes near coords, nodes near coords style={font=\scriptsize, rotate=90, anchor=west},
+      point meta=explicit symbolic,
     ]
-      \addplot coordinates {(policy,0.48) (plan,0.62) (plan+30,0.77) (plan+200,0.91) (search200,0.70)};
-      \addplot coordinates {(policy,0.47) (plan,0.65) (plan+30,0.78) (plan+200,0.92) (search200,0.70)};
-      \addplot coordinates {(policy,0.47) (plan,0.64) (plan+30,0.77) (plan+200,0.90) (search200,0.70)};
+      \addplot[fill=blue!45, draw=blue!70!black] coordinates {(policy,0.48) [0.48] (plan,0.62) [0.62] (plan+30,0.77) [0.77] (plan+200,0.91) [0.91] (search200,0.70) [0.70]};
+      \addplot[fill=red!40, draw=red!65!black] coordinates {(policy,0.47) [0.47] (plan,0.65) [0.65] (plan+30,0.78) [0.78] (plan+200,0.92) [0.92] (search200,0.70) [0.70]};
+      \addplot[fill=brown!35, draw=brown!70!black] coordinates {(policy,0.47) [0.47] (plan,0.64) [0.64] (plan+30,0.77) [0.77] (plan+200,0.90) [0.90] (search200,0.70) [0.70]};
       \legend{seed 0, seed 1, seed 2}
     \end{axis}
   \end{tikzpicture}
   \caption[Main result on the test split]{Median test attainment per method and seed (data of \cref{tab:eval-main}).}
   \label{fig:eval-main}
 \end{figure}
+
+\section{Confirmation on 92 Further Patients}
+\label{sec:eval-extra}
+\plan{RQ1 on a scale the six test patients cannot give: 92 patients never used during development, evaluated once with the frozen viewer model and with a full retrain on other hardware. Report per-patient medians, bootstrap intervals and tests over patients; the conclusions of \cref{sec:eval-main} hold on every split and model.}
 
 \begin{table}[ht]
   \centering
@@ -793,7 +725,7 @@
 
 \section{Policy and Search}
 \label{sec:eval-search}
-\plan{RQ3: attainment over the render budget for search from scratch versus search warm-started from the (planned) policy. The learned proposal is worth roughly 170 renders: with 30 it is level with 200 from scratch. Re-run the full budget curve (10/30/100/200) on the final task; the plot below holds the task-v2 numbers as a template.}
+\plan{RQ3: attainment over the render budget for search from scratch versus search warm-started from the (planned) policy. The learned proposal is worth roughly 170 renders: with 30 it is level with 200 from scratch. The cold curve at 10/30/100/200 is measured on test\_extra (0.10 / 0.23 / 0.58 / 0.75, v3d, docs/figures/make\_budget\_curve.py); use that curve here or add it as a second panel.}
 
 \begin{figure}[ht]
   \centering
@@ -830,7 +762,7 @@
 
 \section{Ablations}
 \label{sec:eval-ablations}
-\plan{RQ2, second half: which parts of the method matter. Dyna rounds, closed-loop fine-tuning and balanced kinds, planning settings, and the task versions. Each row one change, three seeds, the same episodes.}
+\plan{RQ2, second half: which parts of the method matter. Dyna rounds, closed-loop fine-tuning and balanced kinds, planning settings. Each row one change, three seeds, the same episodes. The planning table is from before the ceiling fix: re-run it on the final task (with visibility on the GPU this takes hours, not a night) or keep it labelled as an earlier version.}
 
 % "64 restarts" is not in docs/experiments/2026-10-19-task-v3.md -- verify.
 \begin{table}[ht]
@@ -874,14 +806,103 @@
 
 \begin{figure}[ht]
   \centering
-  \maybegraphic[height=0.8\textheight]{figures/episodes_v3c.png}
-  \caption[Rendered episodes]{Validation episodes (start | policy | policy + 200 renders), seed 1. Re-render with planning on test patients for the final version, and split into two figures (successes, failures).}
+  % docs/thesis/scripts/make_episodes.py
+  \maybegraphic[width=\linewidth]{figures/episodes_random.png}
+  \caption[Rendered episodes, random]{Test episodes, one per instruction kind drawn at random (seed 0): the start and the answers of the policy, of planning, and of planning followed by 200 renders of search, each with its attainment. Viewer model (v3c seed 1); no keep repair or colour guard, as in the evaluation.}
   \label{fig:eval-episodes}
 \end{figure}
 
-\section{Interactive Performance in VR}
+\begin{figure}[ht]
+  \centering
+  \maybegraphic[width=\linewidth]{figures/episodes_failures.png}
+  \caption[Rendered episodes, failures]{Failure cases: per instruction kind, the test episode with the lowest attainment after planning and 200 renders. Same layout and model as \cref{fig:eval-episodes}.}
+  \label{fig:eval-episodes-failures}
+\end{figure}
+
+\section{Interactive Performance}
+\label{sec:eval-interactive}
+\plan{RQ4 in three parts: how long a spoken command takes from the end of speech to the refined image (per stage, before and after moving speech recognition and visibility to the GPU), how often the parser understands it, and the frame rate in the headset. Compare the latency with the minutes per request of the per-request methods in \cref{tab:rel-comparison}.}
+
+\subsection{Latency from Speech to Image}
+\label{sec:eval-latency}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption[Command latency]{Latency per stage of one voice command, warm medians on a desktop with an RTX~5080 and a Ryzen~9 9950X3D (2026-11-26). Before: speech recognition and visibility on the CPU, LLM through Ollama. After: both on the GPU, LLM with n-gram speculative decoding, no repeated label-file reads, the browser's transfer function set in one call. The two-stage answer shows the fast answer first; the refine search replaces it.}
+  \label{tab:sys-latency}
+  \begin{tabular}{lrr}
+    \toprule
+    Stage & Before & After \\
+    \midrule
+    Speech to text (Whisper small) & 480--590\,ms & 45--110\,ms \\
+    Parsing, rule grammar & $<1$\,ms & $<1$\,ms \\
+    Parsing, LLM (when used; median) & 185\,ms & 103\,ms \\
+    Goal incl.\ occluder search & 121\,ms & 9\,ms \\
+    Policy proposal & 0.2\,ms & 0.2\,ms \\
+    Planning through the model & 91\,ms & 89\,ms \\
+    Keep repair + colour guard & 45\,ms & 4\,ms \\
+    Server render + readout & 102\,ms & 49\,ms \\
+    Search (200 renders, refine) & 1262\,ms & 115\,ms \\
+    Transfer-function update in the viewer, per image & 1130\,ms & \\
+    \midrule
+    End of speech to refined image (rule parser) & 1.1--2.6\,s & $\approx$0.4\,s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  % docs/thesis/scripts/make_latency.py
+  \maybegraphic[width=0.9\linewidth]{figures/latency.png}
+  \caption[Latency per stage]{Data of \cref{tab:sys-latency} on a log scale. The viewer's transfer-function update was measured at 1.13\,s per image before the fix and has not been re-measured after it.}
+  \label{fig:sys-latency}
+\end{figure}
+
+\subsection{Parser Accuracy}
+\label{sec:eval-parser}
+\plan{The parser tables, with the caveat that the held-out phrases were written by the same author; the user study's own phrasings are the real test.}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption[Parser accuracy]{Instruction parsers on 107 phrases (dev: 57 incl.\ 36 real logged commands; held-out: 50). ``Intent'' ignores strength. ``Before/after'': the parser work of 2026-10-18; ``current'': the code of 2026-11-26 (voice lexicon, later fixes; LLM through llama-server with speculative decoding, answers identical to plain decoding). Hybrid: the rule grammar when it covers every word, else the LLM.}
+  \label{tab:sys-parser}
+  \begin{tabular}{lcccc}
+    \toprule
+    Parser & dev exact & dev intent & held-out exact & held-out intent \\
+    \midrule
+    Rule grammar, before & 40\,\% & 40\,\% & 18\,\% & 26\,\% \\
+    Rule grammar, after  & 100\,\% & 100\,\% & 100\,\% & 100\,\% \\
+    LLM (qwen2.5:7b), before & 81\,\% & 88\,\% & 66\,\% & 74\,\% \\
+    LLM (qwen2.5:7b), after  & 96\,\% & 98\,\% & 88\,\% & 94\,\% \\
+    \midrule
+    Rule grammar, current & 100\,\% & 100\,\% & 100\,\% & 100\,\% \\
+    LLM (qwen2.5:7b), current & 95\,\% & 96\,\% & 92\,\% & 92\,\% \\
+    \textbf{Hybrid, current (viewer)} & \textbf{96\,\%} & \textbf{98\,\%} & \textbf{100\,\%} & \textbf{100\,\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption[Parser accuracy on realistic phrasings]{The realistic phrase set (78 phrases: dev 42 incl.\ logged voice commands, held-out 36), code of 2026-11-26. Written by the developer, so optimistic until tested on other people's phrasings.}
+  \label{tab:sys-parser-realistic}
+  \begin{tabular}{lcccc}
+    \toprule
+    Parser & dev exact & dev intent & held-out exact & held-out intent \\
+    \midrule
+    Rule grammar & 88\,\% & 88\,\% & 100\,\% & 100\,\% \\
+    LLM (qwen2.5:7b) & 81\,\% & 81\,\% & 97\,\% & 97\,\% \\
+    \textbf{Hybrid (viewer)} & \textbf{98\,\%} & \textbf{98\,\%} & \textbf{97\,\%} & \textbf{97\,\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Frame Rate in VR}
 \label{sec:eval-vr}
-\plan{RQ4: frame rate on the standalone headset, measured in-session from the runtime log, for each performance technique of \cref{sec:sys-vr}. Repeat the measurement scripted on 2--3 patients and two transfer functions, report median and range, and note headset temperature and the fact that frame cost depends strongly on the transfer function.}
+\plan{Frame rate on the standalone headset, measured in-session from the runtime log, for each performance technique of \cref{sec:sys-vr}. Repeat the measurement scripted on 2--3 patients and two transfer functions, report median and range, and note headset temperature and the fact that frame cost depends strongly on the transfer function.}
 
 \begin{table}[ht]
   \centering
@@ -928,7 +949,7 @@
 
 \section{User Study}
 \label{sec:eval-user}
-\plan{RQ5, and the test of the objective itself: participants give instructions or rate before/after renderings, and their judgements are compared with attainment. Report the design (participants, tasks, conditions: policy vs.\ search vs.\ rule executor), the agreement between raters, and the correlation between rated success and attainment. This is the section that turns a self-defined metric into a validated one.}
+\plan{RQ5, and the test of the objective itself: participants give instructions or rate before/after renderings, and their judgements are compared with attainment. Report the design (participants, tasks, conditions: policy vs.\ search vs.\ rule executor), the agreement between raters, and the correlation between rated success and attainment. This is the section that turns a self-defined metric into a validated one. Decide by mid-December whether it runs before the freeze (8--12 participants are enough); if not, drop RQ5 and the human rating in Figure 1 rather than leave a promise open.}
 
 \begin{table}[ht]
   \centering
@@ -959,7 +980,7 @@
 
 \section{Limitations}
 \label{sec:disc-limitations}
-\plan{Be specific and quantitative: four validation and six test patients; CT only; eight merged classes; a fixed camera for measurement; the task revised several times on the same validation patients; a parser test set written by the author; VR numbers from one headset and few scans. For each, say what effect it could have on the conclusions.}
+\plan{Be specific and quantitative: four validation and six test patients for every choice (92 more only for the final check); CT only; eight merged classes; a fixed camera for measurement; the task revised several times on the same validation patients; a parser test set written by the author; VR numbers from one headset and few scans. For each, say what effect it could have on the conclusions.}
 
 \section{Threats to Validity}
 \label{sec:disc-validity}
@@ -989,7 +1010,54 @@
 
 \section{Results on Earlier Task Versions}
 \label{app:task-versions}
-\plan{The full v1 and v2 result tables, so that the main text can stay on the final task while the history remains checkable. Same layout as \cref{tab:eval-main}.}
+\plan{How the task got to its final form, so that the main text can stay on it while the history remains checkable: what each version changed and why (\cref{tab:task-versions}), what the change looks like (\cref{fig:task-v2-v3}), the model-free results on task v1 (\cref{tab:app-sac-v1}) and the task-v2 results.}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \caption[Task versions]{What each task version changed and the measured reason.}
+  \label{tab:task-versions}
+  \begin{tabular}{lp{5.2cm}p{5.2cm}}
+    \toprule
+    Version & Change & Measured reason \\
+    \midrule
+    v1 & first formulation & -- \\
+    v2 & visible-organ start, reachable targets, occluders may fade &
+         a 500-evaluation search reached only 0.49 on v1 (0.82 on v2) \\
+    v3 & unlabelled tissue at 0.2 opacity; brightness only for visible classes; show-only hides fully &
+         ``other'' covered 49\,\% of the image at the start (v3: 27\,\% val, 25\,\% test; medians) \\
+    v3 (fixed ceiling) & ceiling probed at 6 peak heights &
+         soft-tissue ceiling 0.2--2.3\,\% instead of 4--22\,\% \\
+    v3 (shell, 2026-11-15) & unlabelled shell without the lungs peak (skeleton and soft only) &
+         ``show only lungs'' drew the air around the body as a box; ``other'' at the start 19\,\% $\to$ 16\,\% (ts\_s0477); no significant change in attainment (val\_extra, 120 paired episodes) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \maybegraphic[width=0.9\linewidth]{figures/v2_vs_v3_render.png}
+  \caption[Effect of the task version]{Six instructions answered on task v2 (top) and v3 (bottom) by each task's policy (v3: seed 1) followed by 200 renders of search, on patient ts\_s0477, with the attainment each task assigns; left the v2 start. Under v2 the unlabelled shell hides most of the change: ``more bone'' scores 1.00 with the skeleton barely visible.}
+  \label{fig:task-v2-v3}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption[Model-free vs.\ model-based on task v1]{Task v1, validation, median attainment (3 seeds).}
+  \label{tab:app-sac-v1}
+  \begin{tabular}{lc}
+    \toprule
+    Method & Median attainment \\
+    \midrule
+    SAC, best configuration (E3) & 0.00 \\
+    SAC, all one-change variants (E6--E8) & $\approx$ 0.00 \\
+    SAC, 2$\times$ training (E9) & 0.09 \\
+    Model-based, one Dyna round & 0.19 \\
+    Model-based + closed loop & 0.24 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 
 \begin{table}[ht]
   \centering
@@ -1051,18 +1119,18 @@
 \plan{Commands for data preparation, training, evaluation and the VR benchmark, and the repository revision they refer to.}
 
 % =========================================================================
-\chapter*{Selbstständigkeitserklärung}
-\begin{otherlanguage}{ngerman}
-Hiermit erkläre ich, dass ich die vorliegende Arbeit selbstständig und nur unter
-Verwendung der angegebenen Quellen und Hilfsmittel angefertigt habe. Alle Stellen,
-die wörtlich oder sinngemäß aus anderen Werken übernommen wurden, sind als solche
-kenntlich gemacht. Die Arbeit wurde in gleicher oder ähnlicher Form noch keiner
-anderen Prüfungsbehörde vorgelegt.
-\plan{Exakten Wortlaut mit der aktuellen Prüfungsordnung der Fakultät abgleichen.}
+\chapter*{Declaration of Authorship}
+\addcontentsline{toc}{chapter}{Declaration of Authorship}
+\plan{Check whether the faculty accepts an English declaration and its exact wording (Prüfungsordnung / Prüfungsamt); if a German version is required, put it after the English one. Also check whether the use of AI tools has to be declared, and if so list tool and purpose.}
+I hereby declare that I have written this thesis independently and have used
+no sources or aids other than those indicated. All passages taken verbatim or
+in substance from published or unpublished works are marked as such. This
+thesis has not been submitted in the same or a similar form to any other
+examination board. I am aware that a violation of this declaration can lead to
+the withdrawal of the degree, even after it has been awarded.
 
 \vspace{2cm}
 \noindent Leipzig, \thesisDate \hfill \rule{6cm}{0.4pt}\\
 \hspace*{\fill}\thesisAuthor
-\end{otherlanguage}
 
 \end{document}

@@ -49,6 +49,11 @@ LAYER_LAYOUT_VERSION = "anatomy-layers-v1"
 # within ~5e-7 relative of the CPU's (float32 summation order; 2026-11-26).
 # The viewer switches with `use_device("auto")`; VISIBILITY_DEVICE overrides.
 DEVICE = os.environ.get("VISIBILITY_DEVICE", "cpu")
+# How many models keep their label tensors on the GPU at once (~200 MB each).
+# A shard of fixed episodes holds the model of every patient it touches, so
+# without a bound a 30-patient shard filled an 8 GB card (2026-11-28).
+DEVICE_RESIDENT_MODELS = 4
+_DEVICE_RESIDENT = collections.OrderedDict()   # id(model) -> model, least recently used first
 
 
 def _cuda_problem():
@@ -253,6 +258,13 @@ class VisibilityModel:
         if device not in self._device_tensors:
             self._device_tensors[device] = (self._label_index().to(device),
                                             self._class_order.long().to(device))
+        if torch.device(device).type != "cpu":
+            _DEVICE_RESIDENT[id(self)] = self
+            _DEVICE_RESIDENT.move_to_end(id(self))
+            while len(_DEVICE_RESIDENT) > DEVICE_RESIDENT_MODELS:
+                _, evicted = _DEVICE_RESIDENT.popitem(last=False)
+                evicted._device_tensors = {k: v for k, v in evicted._device_tensors.items()
+                                           if torch.device(k).type == "cpu"}
         return self._device_tensors[device]
 
     def _sums_on_device(self, params, device, with_luminance: bool):

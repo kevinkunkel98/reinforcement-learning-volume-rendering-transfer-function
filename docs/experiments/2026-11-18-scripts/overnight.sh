@@ -13,7 +13,9 @@ O=out/sac_v3
 # 6 test episodes, the same search trajectories). VISIBILITY_DEVICE=cpu for the
 # CPU path; then 20 processes instead of 4.
 export VISIBILITY_DEVICE=$($PY -c "import visibility; print(visibility.use_device('${VISIBILITY_DEVICE:-auto}'))" | tail -n1)
-[ "$VISIBILITY_DEVICE" = cpu ] && { export CUDA_VISIBLE_DEVICES=""; JOBS=20; } || JOBS=4
+# GPU: ~0.3 GB per process since visibility keeps at most 4 models on the
+# device (before, every patient of a shard stayed there and 8 GB ran out).
+[ "$VISIBILITY_DEVICE" = cpu ] && { export CUDA_VISIBLE_DEVICES=""; JOBS=20; } || JOBS=${GPU_JOBS:-4}
 mkdir -p $O
 step() { echo "[overnight $(date +%H:%M:%S)] $*"; }
 
@@ -65,7 +67,8 @@ for split in ("test", "test_extra"):
             rows = [r for f in glob.glob(f"out/sac_v3/eval/s{s}_{steps}_{split}_[0-9]*.json") for r in json.load(open(f))]
             for k in meds:
                 meds[k].append(float(np.median([r[k] for r in rows])) if rows else float("nan"))
-        print(f"[sac] {split} {steps // 1000}k steps:", "  ".join(
+        counts = [len([1 for f in glob.glob(f"out/sac_v3/eval/s{s}_{steps}_{split}_[0-9]*.json") for _ in json.load(open(f))]) for s in (0, 1, 2)]
+        print(f"[sac] {split} {steps // 1000}k steps (episodes per seed {counts}):", "  ".join(
             f"{k} {min(v):.3f}-{max(v):.3f}" for k, v in meds.items()))
 EOF
 
@@ -73,7 +76,10 @@ EOF
 R=out/eval_new_shell
 for pair in "test 300" "val_extra 320" "test_extra 600"; do
   set -- $pair
-  ls $R/s1_$1_*.json >/dev/null 2>&1 && grep -q "paired Wilcoxon" $R/s1_$1.log 2>/dev/null && continue
+  # done only when every episode is there; otherwise drop the partial shards and rerun
+  have=$($PY -c "import glob, json; print(sum(len(json.load(open(f))) for f in glob.glob('$R/s1_$1_[0-9]*.json')))")
+  ((have == $2)) && continue
+  rm -f $R/s1_$1_[0-9]* $R/s1_$1.log
   step "new-shell eval $1"
   mkdir -p $R
   JOBS=$JOBS O=$R EPISODES=$2 bash docs/experiments/2026-11-12-scripts/eval_extra.sh \
