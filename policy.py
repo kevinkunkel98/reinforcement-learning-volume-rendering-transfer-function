@@ -1,4 +1,4 @@
-"""The trained policy the viewer and /collect use: one path, one lazy loader.
+"""The trained policy the viewer uses: one path, one lazy loader.
 
 The default is the policy behind the thesis results (task v3, seed 1, best on
 val with planning), a copy of out/rl_mb_v3c/clb_r3_seed1 under models/ so a

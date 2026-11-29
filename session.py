@@ -290,11 +290,6 @@ class Session:
         return {key: {c: (float(agg[channel][c]) if c in supported else None) for c in goals.GOAL_CLASSES}
                 for key, channel in (("class_visibility", "vis"), ("class_brightness", "bright"))}
 
-    def view(self, params, camera) -> dict:
-        """What the comparison panel shows for one answer."""
-        png = self.render_png(params, camera)
-        return {"image_b64": base64.b64encode(png).decode(), **self.readout(params)}
-
     def start_visibility(self) -> dict:
         """Per-class share at the task's start TF: what "hidden" is measured against."""
         if self._start_visibility is None:

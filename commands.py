@@ -365,7 +365,7 @@ def _parse_camera(t: str):
 
 
 def _parse_grammar_clause(t: str):
-    """The fixed grammar (COMMANDS.md) for one clause; a list of
+    """The fixed grammar (`COMMAND_REFERENCE`) for one clause; a list of
     sub-commands, or None."""
     m = re.search(r"show\s+(more|less)\s+([\w ]+)", t)
     if m:
@@ -549,7 +549,7 @@ def parse_command_rule(text: str) -> dict:
 def _parse_command_rule(text: str) -> dict:
     """Text -> command, without a language model.
 
-    The fixed grammar in COMMANDS.md parses exactly as before; everyday
+    The fixed grammar (`COMMAND_REFERENCE`) parses exactly as before; everyday
     phrasings ("add bones", "set the spleen to high", "the aorta is
     dominating the view, pull it back", "darken langs extremely") go through
     `_parse_free_clause`. A sentence is split into clauses (commas, "and",

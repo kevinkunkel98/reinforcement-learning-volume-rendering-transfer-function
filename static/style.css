@@ -1,5 +1,5 @@
 /* Scientific workbench: neutral charcoal, blue actions, violet identity.
-   HSL tokens are shared with the comparison and collection pages. */
+   HSL tokens are shared with the study page. */
 
 :root {
   color-scheme: dark;
@@ -1180,117 +1180,12 @@ select:focus-visible {
 }
 
 /* ==========================================================================
-   /collect — preference collection page. The rater judges exactly the 6-view
-   grid the reward model will later see (collect_images.view_grid), so the
-   layout is deliberately plain: two grids side by side, a start-state grid
-   that only appears on request, and nothing that hints at where a candidate
-   came from.
-   ========================================================================== */
-
-#collect-app {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px 16px 32px;
-  gap: 20px;
-}
-
-#collect-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-  border-bottom: 1px solid hsl(var(--border));
-}
-
-#collect-instruction {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: hsl(var(--foreground));
-}
-
-#collect-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
-}
-
-#collect-main {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-#pair-grids {
-  display: flex;
-  gap: 16px;
-}
-
-.candidate-panel {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.candidate-label {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: hsl(var(--muted-foreground));
-}
-
-.candidate-grid {
-  width: 100%;
-  display: block;
-  border-radius: var(--radius);
-  border: 1px solid hsl(var(--border));
-  background: #000;
-  /* The grid keeps the renders' own aspect ratio (collect_images._compose_grid). */
-  height: auto;
-}
-
-#start-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 50%;
-}
-
-#start-panel[hidden] { display: none; }
-
-#collect-controls {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  padding-top: 8px;
-}
-
-.judge-btn { min-width: 96px; }
-
-@media (max-width: 700px) {
-  #pair-grids { flex-direction: column; }
-  #start-panel { max-width: 100%; }
-  #collect-controls { flex-wrap: wrap; }
-}
-
-/* ==========================================================================
-   Comparison panel — one instruction, four answers, one start state
+   Class colours and the reply cards of the conversation
    ========================================================================== */
 
 /* Goal-class hues retain categorical identity across charts and telemetry.
    Every measurement is directly labelled: identity never rests on colour. */
+
 :root {
   --class-skeleton: #3987e5;
   --class-lungs:    #d95926;
@@ -1302,106 +1197,9 @@ select:focus-visible {
   --class-spleen:   #8f7390;
 }
 
-.compare-class-groups { display: grid; gap: 5px; }
-.compare-class-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 48px; align-items: center; gap: 7px; min-width: 0; }
-.compare-progress { min-width: 0; }
-
-@media (max-width: 700px) {
-  .compare-class-row { grid-template-columns: 64px minmax(0, 1fr) 42px; gap: 5px; }
-}
-
-/* shadcn Separator */
-.separator { height: 1px; background: hsl(var(--border)); border: 0; margin: 0; }
-
-/* shadcn Skeleton */
-.skeleton {
-  background: hsl(var(--muted));
-  border-radius: calc(var(--radius) - 2px);
-  animation: skeleton-pulse 1.6s ease-in-out infinite;
-}
-@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
-
-/* shadcn Progress, used as the per-class visibility bar. The tick marks where
-   that class started, so "did the named class move and did the others stay
-   put" is one glance -- which is the keep-tolerance term in goals.distance
-   made visible. */
-.progress {
-  position: relative; height: 7px; width: 100%;
-  background: hsl(var(--secondary)); border-radius: 9999px;
-}
-.progress-fill {
-  position: absolute; left: 0; top: 0; height: 100%;
-  border-radius: 9999px; background: var(--progress-color, hsl(var(--primary)));
-}
-.progress-tick {
-  position: absolute; top: -3px; width: 2px; height: 13px;
-  background: hsl(var(--muted-foreground)); border-radius: 1px;
-}
-
-/* shadcn Table, for the per-class rows */
-.table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-.table td { padding: 0.25rem 0; vertical-align: middle; }
-.table .table-label { color: hsl(var(--muted-foreground)); white-space: nowrap; padding-right: 0.5rem; }
-.table .table-value { font-family: var(--mono); text-align: right; padding-left: 0.5rem; white-space: nowrap; }
-
-/* Layout: replaces #single-view inside #viewport, so the chat panel and
-   composer never move when it opens. */
-#compare-view {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  height: 100%;
-  overflow-y: auto;
-}
-#compare-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-shrink: 0;
-}
-#compare-goal { color: hsl(var(--muted-foreground)); font-size: 0.85rem; }
-#compare-goal strong { color: hsl(var(--foreground)); font-weight: 600; }
-#compare-columns {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-  align-items: start;
-  min-width: 0;
-}
-@media (max-width: 1100px) { #compare-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px)  { #compare-columns { grid-template-columns: 1fr; } }
-
-.compare-arm { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem; min-width: 0; }
-.compare-arm-name { font-size: 0.65rem; letter-spacing: 0.09em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
-.compare-arm-image { width: 100%; max-width: 100%; aspect-ratio: 1; max-height: min(32vh, 360px); object-fit: contain; background: #000; border-radius: calc(var(--radius) - 2px); display: block; }
-
-/* Hero number: attainment is one headline per arm, so it is a number, not a
-   chart. The sign is printed, so colour never carries the meaning alone. */
-.compare-attainment { font-family: var(--mono); font-size: 1.45rem; line-height: 1.1; }
-.compare-attainment[data-sign="positive"] { color: hsl(var(--success)); }
-.compare-attainment[data-sign="negative"] { color: hsl(var(--destructive)); }
-.compare-attainment-label { font-size: 0.65rem; color: hsl(var(--muted-foreground)); letter-spacing: 0.04em; }
-.compare-cost { font-size: 0.72rem; color: hsl(var(--muted-foreground)); font-family: var(--mono); }
-.compare-unavailable { font-size: 0.78rem; color: hsl(var(--muted-foreground)); padding: 0.8rem 0; }
-
-/* An arm that returned its own input did not move -- without saying so, the
-   column reads as "this arm agrees with the start", which is the opposite
-   claim. */
-.compare-nomove { font-size: 0.68rem; color: hsl(var(--amber, var(--muted-foreground))); }
-
-.compare-channel {
-  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: hsl(var(--muted-foreground)); margin-bottom: 0.15rem;
-}
-
 /* The system's turn: a measurement, not conversation. Left-aligned against
    the user's right-aligned bubbles so the thread reads as an exchange. */
+
 .msg-reply {
   align-self: stretch;
   max-width: 100%;
@@ -1413,21 +1211,15 @@ select:focus-visible {
 }
 
 .reply-method { font-size: 14px; font-weight: 500; color: hsl(var(--foreground)); }
+
 .reply-note { font-size: 13px; line-height: 1.65; color: hsl(var(--muted-foreground)); overflow-wrap: anywhere; }
 
 .reply-deltas { display: flex; flex-direction: column; gap: 3px; margin-top: 1px; }
-.reply-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; padding: 3px 0; }
-.reply-dot { width: 7px; height: 7px; border-radius: 999px; flex: none; }
-.reply-class { color: hsl(var(--muted-foreground)); }
-.reply-numbers { font-family: var(--mono); font-size: 12px; margin-left: auto; }
 
-/* Sweep: the three arms the amortisation claim is about. Distinct from the
-   goal-class hues -- these are methods, not tissues. */
-:root {
-  --sweep-exact:        #71717a;
-  --sweep-search_cheap: #a1a1aa;
-  --sweep-policy:       #3987e5;
-}
-.sweep-table td { padding: 0.35rem 0; }
-.sweep-table .table-value[data-sign="positive"] { color: hsl(var(--success)); }
-.sweep-table .table-value[data-sign="negative"] { color: hsl(var(--destructive)); }
+.reply-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; padding: 3px 0; }
+
+.reply-dot { width: 7px; height: 7px; border-radius: 999px; flex: none; }
+
+.reply-class { color: hsl(var(--muted-foreground)); }
+
+.reply-numbers { font-family: var(--mono); font-size: 12px; margin-left: auto; }
