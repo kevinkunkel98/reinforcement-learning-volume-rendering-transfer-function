@@ -1,6 +1,7 @@
 """Attainment over the search budget on the original test split, for the
 thesis budget figure: the official evaluation (`rl.evaluate.evaluate_episode`,
-same fixed 300 episodes, CPU visibility as for every reported number) with
+same fixed 300 episodes, the old shell every reported number was scored
+with; visibility on the GPU when it works, within 7e-7 of the CPU) with
 warm searches at 10 / 30 / 100 / 200 evaluations, plus the search from the
 task's start at the same budgets (as docs/experiments/2026-11-17-scripts/
 cold_budget.py). One checkpoint: the viewer's v3c seed 1.
@@ -22,6 +23,11 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+import transfer  # noqa: E402
+
+transfer.UNLABELLED_PEAKS = ("skeleton", "lungs", "soft")   # the shell of the reported numbers
+
+import visibility  # noqa: E402
 from rl import model_based  # noqa: E402
 from rl.episodes import fixed_episodes, policy_metadata  # noqa: E402
 from rl.evaluate import evaluate_episode  # noqa: E402
@@ -60,6 +66,11 @@ def summary(patterns):
         sub = [r for r in rows if r["kind"] == kind]
         print(f"  {kind:<11} n={len(sub):<3}" + "".join(
             f" {np.median([r[k] for r in sub]):.2f}" for k in ("policy", "plan", "plan_warm30", "plan_warm200", "cold200")))
+    print("by patient (policy / plan / plan_warm30 / plan_warm200 / cold200):")
+    for volume in sorted({r["volume"] for r in rows}):
+        sub = [r for r in rows if r["volume"] == volume]
+        print(f"  {volume:<11} n={len(sub):<3}" + "".join(
+            f" {np.median([r[k] for r in sub]):.2f}" for k in ("policy", "plan", "plan_warm30", "plan_warm200", "cold200")))
 
 
 def main():
@@ -73,6 +84,7 @@ def main():
         summary(args.summary)
         return
     torch.set_num_threads(1)
+    print(f"[budget_eval] visibility on {visibility.use_device(os.environ.get('VISIBILITY_DEVICE', 'auto'))}")
     run(args.split, *args.range, args.out)
 
 
