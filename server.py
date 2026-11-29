@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import answers
+import calibration
 import collect
 import commands
 import goals
@@ -68,6 +69,10 @@ def session() -> Session:
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(collect.router)
+app.include_router(calibration.router)
+# The calibration study's renders (tools/make_calibration_study.py); may not exist yet.
+app.mount("/study-images", StaticFiles(directory=os.path.join(calibration.STUDY_DIR, "images"), check_dir=False),
+          name="study-images")
 
 
 @app.middleware("http")
