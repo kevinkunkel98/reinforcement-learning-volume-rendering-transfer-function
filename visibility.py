@@ -312,7 +312,9 @@ class VisibilityModel:
         # Keyed by the shell opacity and the probe heights too: the shell
         # occludes, and task v3 fades it and probes several heights
         # (transfer.SOLO_PROBE_HEIGHTS), so the ceiling depends on both.
-        key = (name, transfer.UNLABELLED_OPACITY, transfer.SOLO_PROBE_HEIGHTS)
+        # And by the shell's peaks, so a process that switches shells (old-shell
+        # evaluations) never reuses the other shell's ceiling.
+        key = (name, transfer.UNLABELLED_OPACITY, transfer.SOLO_PROBE_HEIGHTS, transfer.UNLABELLED_PEAKS)
         if key not in self._solo_max:
             best = collections.defaultdict(float)
             for peak in range(N_PEAKS):

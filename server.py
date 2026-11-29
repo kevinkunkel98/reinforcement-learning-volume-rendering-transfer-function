@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import answers
+import calibration
 import collect
 import commands
 import goals
@@ -68,6 +69,10 @@ def session() -> Session:
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(collect.router)
+app.include_router(calibration.router)
+# The calibration study's renders (tools/make_calibration_study.py); may not exist yet.
+app.mount("/study-images", StaticFiles(directory=os.path.join(calibration.STUDY_DIR, "images"), check_dir=False),
+          name="study-images")
 
 
 @app.middleware("http")
@@ -376,7 +381,12 @@ def main():
         if problem:
             print(f"\n[llm-parser] WARNING: {problem}\n[llm-parser] voice commands use the rule parser only\n")
             return
-        backend = commands.warm_llm()
+        try:
+            backend = commands.warm_llm()
+        except Exception as exc:   # e.g. Ollama ran out of GPU memory: the next command retries the load
+            print(f"[llm-parser] WARNING: {commands.DEFAULT_LLM_MODEL} did not load ({type(exc).__name__}: {exc}); "
+                  "the first LLM-parsed command loads it")
+            return
         print(f"[llm-parser] {commands.DEFAULT_LLM_MODEL} loaded ({backend})")
 
     def warm_speech():
@@ -386,8 +396,13 @@ def main():
         except Exception as exc:   # the viewer still works typed
             print(f"[asr] WARNING: speech recognition did not load: {type(exc).__name__}: {exc}")
 
-    threading.Thread(target=warm_llm, daemon=True).start()
-    threading.Thread(target=warm_speech, daemon=True).start()
+    def warm_models():
+        # One after the other: Ollama sizes its GPU offload by the memory free when
+        # it loads, so Whisper loading at the same moment made its allocation fail.
+        warm_speech()
+        warm_llm()
+
+    threading.Thread(target=warm_models, daemon=True).start()
     uvicorn.run(app, host=args.host, port=args.port, ssl_certfile=args.ssl_certfile, ssl_keyfile=args.ssl_keyfile)
 
 
