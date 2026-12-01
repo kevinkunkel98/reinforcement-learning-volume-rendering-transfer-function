@@ -592,8 +592,8 @@
 % SAC: out/sac_v3/eval, min-max over seeds 0/1/2 of each seed's median
 % (docs/experiments/2026-11-28-sac-v3.md); same shell as the model-based rows.
 % test_extra (600 episodes) agrees: 150k 0.13-0.16 / 0.32-0.39 / 0.68-0.74,
-% 300k 0.21-0.24 / 0.41-0.42 / 0.73-0.75. Search from the start with 30
-% renders was not measured on test.
+% 300k 0.21-0.24 / 0.41-0.42 / 0.73-0.75. Search from the start, 30 renders:
+% out/thesis_runs/budget_test.txt (2026-12-01).
 \begin{table}[ht]
   \centering
   \small
@@ -607,7 +607,7 @@
     SAC & 300k & 0.22--0.30 & 0.42--0.49 & 0.74--0.77 \\
     Model-based policy & 150k & 0.47--0.48 & 0.66--0.67 & 0.88--0.89 \\
     Model-based policy + planning & 150k & 0.62--0.65 & 0.77--0.78 & 0.90--0.92 \\
-    Search from the start & -- & 0 & & 0.70 \\
+    Search from the start & -- & 0 & 0.23 & 0.70 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -725,14 +725,14 @@
 
 \section{Policy and Search}
 \label{sec:eval-search}
-\plan{RQ3: attainment over the render budget for search from scratch versus search warm-started from the (planned) policy. The learned proposal is worth roughly 170 renders: with 30 it is level with 200 from scratch. The cold curve at 10/30/100/200 is measured on test\_extra (0.10 / 0.23 / 0.58 / 0.75, v3d, docs/figures/make\_budget\_curve.py); use that curve here or add it as a second panel.}
+\plan{RQ3: attainment over the render budget for search from scratch versus search warm-started from the (planned) policy. The learned proposal is worth roughly 170 renders: with 30 it is level with 200 from scratch. Read the curve at each budget: at 10 renders the search from the start reaches 0.08, the plan alone already 0.65; the warm curves flatten above 100, the cold one is still climbing at 200. On test\_extra the cold curve agrees (0.10 / 0.23 / 0.58 / 0.75, v3d).}
 
 \begin{figure}[ht]
   \centering
-  % docs/thesis/scripts/make_budget.py -- the documented 0/30/200 points; the
-  % full 10/30/100/200 curve (docs/thesis/scripts/budget_eval.py) is still to run.
+  % docs/thesis/scripts/make_budget.py; values from budget_eval.py via
+  % docs/experiments/2026-11-29-scripts/thesis_runs.sh (2026-12-01).
   \maybegraphic[width=0.75\linewidth]{figures/budget_curve.png}
-  \caption[Attainment over the render budget]{Attainment over the render budget, task v3 with fixed ceilings, test split, median over the three seeds of each seed's median. The search from the start was evaluated at 200 renders on this split.}
+  \caption[Attainment over the render budget]{Attainment over the render budget, task v3 with fixed ceilings, test split (300 episodes), viewer model (v3c seed 1), median attainment. The search warm-started from the plan reaches with 30 renders (0.79) what the search from the start reaches with 200 (0.70).}
   \label{fig:eval-budget}
 \end{figure}
 
@@ -740,20 +740,19 @@
 \label{sec:eval-kinds}
 \plan{Where the method is strong (absolute, relative, brightness) and where it is weak (show only, compound). Connect each weakness to the task or the learner, not just report it.}
 
-% Source of these values not found in docs/experiments/ (2026-11-26) -- verify
-% against the v3c seed-1 test result file before submission.
+% out/thesis_runs/budget_test.txt (2026-12-01, docs/experiments/2026-11-29-scripts).
 \begin{table}[ht]
   \centering
   \small
-  \caption[Results by instruction kind]{Median attainment by instruction kind, test split, seed 1.}
+  \caption[Results by instruction kind]{Median attainment by instruction kind, test split, viewer model (v3c seed 1); $n$ = 106 relative, 78 compound, 48 show only, 34 absolute, 34 brightness episodes.}
   \label{tab:eval-kinds}
   \begin{tabular}{lccccc}
     \toprule
     Kind & Policy & + planning & + planning + 30 & + planning + 200 & Search 200 \\
     \midrule
-    relative   & 0.44 & 0.70 & 0.82 & 0.97 & 0.80 \\
+    relative   & 0.44 & 0.69 & 0.82 & 0.97 & 0.80 \\
     compound   & 0.44 & 0.58 & 0.73 & 0.84 & 0.65 \\
-    show only  & 0.40 & 0.46 & 0.50 & 0.64 & 0.49 \\
+    show only  & 0.40 & 0.46 & 0.50 & 0.66 & 0.49 \\
     absolute   & 0.56 & 0.81 & 0.89 & 0.98 & 0.81 \\
     brightness & 0.89 & 0.94 & 0.95 & 0.96 & 1.00 \\
     \bottomrule
@@ -762,40 +761,41 @@
 
 \section{Ablations}
 \label{sec:eval-ablations}
-\plan{RQ2, second half: which parts of the method matter. Dyna rounds, closed-loop fine-tuning and balanced kinds, planning settings. Each row one change, three seeds, the same episodes. The planning table is from before the ceiling fix: re-run it on the final task (with visibility on the GPU this takes hours, not a night) or keep it labelled as an earlier version.}
+\plan{RQ2, second half: which parts of the method matter. Dyna rounds, closed-loop fine-tuning and balanced kinds, planning settings. Each row one change, three seeds, the same episodes. Planning: more steps hurt (model exploitation), a stronger disagreement penalty ($\beta = 3$) helps on validation -- the default was chosen before the ceiling fix; say so, and that the reported test numbers keep $\beta = 1$.}
 
-% "64 restarts" is not in docs/experiments/2026-10-19-task-v3.md -- verify.
+% docs/experiments/2026-11-29-scripts/planning_ablation.py (2026-12-01).
 \begin{table}[ht]
   \centering
-  \caption[Planning ablation]{Planning settings, one seed, validation, task v3 \emph{before} the ceiling fix (median attainment). Re-run on the final task.}
+  \caption[Planning ablation]{Planning settings on the final task, validation (300 episodes), viewer model (v3c seed 1), median attainment; $p$: paired Wilcoxon against the default planning. One setting changed per row.}
   \label{tab:eval-planning-ablation}
-  \begin{tabular}{lc}
+  \begin{tabular}{lcc}
     \toprule
-    Variant & Median \\
+    Variant & Median & $p$ \\
     \midrule
-    Policy alone & 0.51 \\
-    \textbf{Planning} (100 steps, 16 restarts, $\beta=1$) & \textbf{0.66} \\
-    Better of policy and planning (one real evaluation each) & 0.70 \\
-    Planning from a no-op instead of the policy & 0.60 \\
-    300 / 50 steps & 0.61 / 0.61 \\
-    $\beta = 0.3$ / $\beta = 3$ & 0.59 / 0.64 \\
-    64 restarts & 0.62 \\
+    Policy alone & 0.49 & $1\cdot10^{-10}$ \\
+    \textbf{Planning} (100 steps, 16 restarts, $\beta=1$) & \textbf{0.64} & -- \\
+    Better of policy and planning (one real evaluation each) & 0.68 & -- \\
+    Planning from a no-op instead of the policy & 0.63 & 0.46 \\
+    50 / 300 steps & 0.65 / 0.62 & 0.72 / 0.005 \\
+    $\beta = 0.3$ / $\beta = 3$ & 0.60 / 0.68 & 0.014 / $5\cdot10^{-4}$ \\
+    64 restarts & 0.64 & 0.22 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+% docs/experiments/2026-11-29-scripts/thesis_runs.sh, step 3 (2026-12-01).
 \begin{table}[ht]
   \centering
-  \caption[Training-pipeline ablation]{Policy alone after each training stage (val, 3 seeds). Fill from the pipeline logs (\texttt{out/rl\_mb\_v3c/*.log}).}
+  \caption[Training-pipeline ablation]{The policy after each training stage, validation (300 episodes), median attainment; the retrain v3d, seed 0 (the stage checkpoints of v3c are not kept). $p$: paired Wilcoxon of the policy against the previous stage.}
   \label{tab:eval-pipeline-ablation}
-  \begin{tabular}{lc}
+  \begin{tabular}{lccc}
     \toprule
-    Stage & Median attainment \\
+    Stage & Policy & + planning & $p$ \\
     \midrule
-    Round 0 (random data only) & \\
-    Round 1 + closed loop & \\
-    Round 2 + closed loop & \\
-    Round 3 + balanced closed loop (final) & 0.49--0.50 \\
+    Round 0 (random data only) & 0.31 & 0.27 & -- \\
+    Round 1 + closed loop & 0.48 & 0.61 & $3\cdot10^{-10}$ \\
+    Round 2 + closed loop & 0.48 & 0.60 & 0.38 \\
+    Round 3 + balanced closed loop (final) & 0.49 & 0.62 & 0.31 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1101,7 +1101,27 @@
 
 \section{Per-Patient Results}
 \label{app:per-patient}
-\plan{Attainment per test patient and instruction kind, to show that no single patient carries the result (the pelvis-only scan was the outlier before the ceiling fix).}
+\plan{Attainment per test patient, to show that no single patient carries the result (the pelvis-only scan was the outlier before the ceiling fix). Planning + 30 beats the search from the start (200 renders) on four patients, ties on one (ts\_s1337, 0.67) and is below on one (ts\_s1379, 0.82 vs.\ 0.86); planning + 200 beats it on all six.}
+
+% out/thesis_runs/budget_test.txt (2026-12-01).
+\begin{table}[ht]
+  \centering
+  \small
+  \caption[Results per test patient]{Median attainment per test patient, viewer model (v3c seed 1), 300 test episodes.}
+  \label{tab:app-per-patient}
+  \begin{tabular}{lrccccc}
+    \toprule
+    Patient & Episodes & Policy & + planning & + planning + 30 & + planning + 200 & Search 200 \\
+    \midrule
+    ts\_s0454 & 49 & 0.52 & 0.73 & 0.86 & 0.94 & 0.82 \\
+    ts\_s0477 & 40 & 0.48 & 0.62 & 0.77 & 0.85 & 0.64 \\
+    ts\_s0591 & 46 & 0.58 & 0.68 & 0.77 & 0.93 & 0.72 \\
+    ts\_s1337 & 57 & 0.45 & 0.50 & 0.67 & 0.82 & 0.67 \\
+    ts\_s1379 & 54 & 0.46 & 0.73 & 0.82 & 0.95 & 0.86 \\
+    ts\_s1388 & 54 & 0.40 & 0.59 & 0.74 & 0.84 & 0.56 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{More Rendered Episodes}
 \label{app:episodes}
