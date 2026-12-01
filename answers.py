@@ -1,20 +1,17 @@
 """How the viewer answers a command: the policy, planning through its model,
-the warm search, the keep repair and the colour guard -- and the comparison
-panel, which answers one command several ways side by side.
+the warm search, the keep repair and the colour guard.
 
 Everything here works on an already-built goal (`goals.goal_from_command` +
 `goals.well_posed`, see `Session.instruction_for`) and the visibility model;
 nothing renders and nothing touches session state, so the warm search can run
 in a worker thread.
 """
-import functools
 import os
 import time
 
 import numpy as np
 
 import goals
-from commands import apply_command, parse_command_with_meta
 from rl.colour_guard import colour_guard
 from rl.episodes import build_observation, controllable_values, solo_max_log
 from rl.keep_repair import keep_repair
@@ -131,97 +128,3 @@ def full_answer(job, timings: dict = None) -> np.ndarray:
 def search_answer(model, start_params, instruction, evaluations) -> np.ndarray:
     """The hill climb from the command's start (mode "search")."""
     return hill_climb(model, start_params, instruction, evaluations=evaluations)
-
-
-# --- comparison panel -------------------------------------------------------------
-
-# The search budgets the thesis reports beside the policy: 10 (less than half a
-# sweep of 12 groups x 2 signs) and 200.
-COMPARE_CHEAP = 10
-COMPARE_THOROUGH = 200
-SWEEP_EPISODES = 20
-
-
-def compare(model, policy, cmd, instruction, start_agg, start_params, view,
-            cheap: int = COMPARE_CHEAP, thorough: int = COMPARE_THOROUGH) -> dict:
-    """Answer one parsed command several ways from the same start: `exact`
-    (the command applied directly), `search_cheap` / `search_thorough`, the
-    bare `policy` and `policy_keep` (after the keep repair). Every arm is
-    scored with `goals.attainment` against the shared start; `view(params)`
-    gives its image and per-class readout. An arm that cannot answer is
-    reported `unavailable` instead of failing the panel; only the answering
-    is timed."""
-    for goal_class in goals.GOAL_CLASSES:
-        model.solo_max(goal_class)   # warm the ceilings before any stopwatch starts
-
-    def finish(params, evaluations, elapsed_ms):
-        final = goals.aggregate(model.features(params))
-        return {"params": params.tolist(), **view(params),
-                "attainment": float(goals.attainment(instruction["goal"], start_agg, final,
-                                                     instruction.get("weights"))),
-                "unchanged": bool(np.array_equal(params, start_params)),
-                "evaluations": evaluations, "elapsed_ms": elapsed_ms}
-
-    def arm(answer, evaluations, cannot):
-        started = time.perf_counter()
-        try:
-            params, extra = answer()
-        except (ValueError, FileNotFoundError, KeyError) as exc:
-            print(f"[compare] {cannot}: {type(exc).__name__}: {exc}")
-            return {"params": None, "unavailable": cannot, "detail": str(exc), "attainment": None,
-                    "class_visibility": None, "class_brightness": None, "image_b64": None,
-                    "evaluations": None, "unchanged": None,
-                    "elapsed_ms": int((time.perf_counter() - started) * 1000)}
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
-        return finish(params, evaluations if extra is None else extra, elapsed_ms)
-
-    def policy_keep():
-        proposal = policy_answer(model, policy, instruction, start_agg, start_params, plan=False)
-        params, evaluations = keep_repair(model, instruction["goal"], start_params, proposal,
-                                          weights=instruction.get("weights"), start_agg=start_agg)
-        return params, evaluations
-
-    no_policy = "no trained policy checkpoint is loaded, so this arm has no answer"
-    arms = {"exact": arm(lambda: (apply_command(cmd, start_params), None), 0,
-                         "this instruction cannot be applied directly")}
-    for name, budget in (("search_cheap", cheap), ("search_thorough", thorough)):
-        arms[name] = arm(functools.partial(lambda b: (search_answer(model, start_params, instruction, b), None),
-                                           budget), budget, "this volume cannot be scored")
-    arms["policy"] = arm(lambda: (policy_answer(model, policy, instruction, start_agg, start_params, plan=False),
-                                  None), 0, no_policy)
-    arms["policy_keep"] = arm(policy_keep, None, no_policy)
-    return arms
-
-
-def sweep(model, policy, volume, start_params, episodes: int = SWEEP_EPISODES, seed: int = 0,
-          thorough=None) -> dict:
-    """The arms over `episodes` instructions sampled from the task's grammar,
-    all from the viewer's current state: what each method does across many
-    instructions, not just the one typed."""
-    rng = np.random.default_rng(seed)
-    start_agg = goals.aggregate(model.features(start_params))
-    budgets = {"search_cheap": COMPARE_CHEAP, **({"search_thorough": thorough} if thorough else {})}
-    scores = {name: [] for name in ("exact", "policy", *budgets)}
-    kinds = []
-    for _ in range(episodes):
-        instruction = goals.sample_instruction(volume, model, start_agg, rng)
-        kinds.append(instruction["kind"])
-
-        def score(params):
-            return float(goals.attainment(instruction["goal"], start_agg, goals.aggregate(model.features(params)),
-                                          instruction.get("weights")))
-
-        try:
-            parsed, _meta = parse_command_with_meta(instruction["text"], parser="rule")
-            scores["exact"].append(score(apply_command(parsed, start_params)))
-        except (ValueError, KeyError, FileNotFoundError):
-            scores["exact"].append(None)
-        for name, budget in budgets.items():
-            scores[name].append(score(search_answer(model, start_params, instruction, budget)))
-        try:
-            scores["policy"].append(score(policy_answer(model, policy, instruction, start_agg, start_params,
-                                                        plan=False)))
-        except (ValueError, KeyError, FileNotFoundError):
-            scores["policy"].append(None)
-    return {"episodes": episodes, "seed": seed, "volume": volume, "kinds": sorted(set(kinds)),
-            "arms": {name: goals.summarise_attainment(values) for name, values in scores.items()}}

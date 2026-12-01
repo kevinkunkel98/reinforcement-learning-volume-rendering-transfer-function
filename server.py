@@ -14,7 +14,6 @@ import os
 import sys
 import time
 
-import numpy as np
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -22,14 +21,11 @@ from pydantic import BaseModel, Field
 
 import answers
 import calibration
-import collect
 import commands
-import goals
 import lexicon
 import scans
 import visibility
 from asr import ASR_MODEL, _transcribe_path as asr_transcribe_path, is_hallucination, warm as warm_asr
-from camera import DEFAULT_CAMERA
 from session import Session, scan_label, scan_list
 
 AUDIO_DIR = "out/audio"
@@ -68,7 +64,6 @@ def session() -> Session:
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
-app.include_router(collect.router)
 app.include_router(calibration.router)
 # The calibration study's renders (tools/make_calibration_study.py); may not exist yet.
 app.mount("/study-images", StaticFiles(directory=os.path.join(calibration.STUDY_DIR, "images"), check_dir=False),
@@ -260,59 +255,6 @@ async def refined(step_id: int):
             pass
     state = session().state()
     return {**state, "refined": state["current"]["id"] == step_id and bool(state["current"].get("refined"))}
-
-
-# --- comparison panel -------------------------------------------------------------
-
-class CompareRequest(BaseModel):
-    text: str
-    parser: str = "hybrid"
-    model: str = commands.DEFAULT_LLM_MODEL
-    # Bounded: these handlers run on the event loop, a huge search would freeze the UI.
-    cheap: int = Field(answers.COMPARE_CHEAP, ge=1, le=500)
-    thorough: int = Field(answers.COMPARE_THOROUGH, ge=1, le=500)
-
-
-@app.post("/api/compare")
-async def compare(req: CompareRequest):
-    """Answer one instruction several ways without advancing the session."""
-    sess = session()
-    try:
-        cmd, parser_meta = commands.parse_command_with_meta(req.text, parser=req.parser, model=req.model)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    step = sess.history[sess.cursor]
-    start_params = np.array(step["params"], dtype=np.float64)
-    camera = dict(step.get("camera", DEFAULT_CAMERA))
-    model = sess.model()
-    try:
-        start_agg, instruction = sess.instruction_for(cmd, model, start_params)
-    except ValueError as exc:
-        return {"applicable": False, "detail": str(exc), "text": req.text, **parser_meta,
-                "reason": "this instruction is not a visibility goal, so there is nothing to score"}
-    arms = answers.compare(model, sess.policy_provider(), cmd, instruction, start_agg, start_params,
-                           lambda params: sess.view(params, camera), cheap=req.cheap, thorough=req.thorough)
-    n = len(goals.GOAL_CLASSES)
-    channels = {name: [c for i, c in enumerate(goals.GOAL_CLASSES) if instruction["goal"][offset + i]]
-                for name, offset in (("vis", n), ("bright", 3 * n))}
-    return {"applicable": True, "text": req.text, "goal_text": instruction["text"],
-            "budgets": {"cheap": req.cheap, "thorough": req.thorough}, "arms": arms, "channels": channels,
-            "start": sess.readout(start_params), **parser_meta}
-
-
-class SweepRequest(BaseModel):
-    episodes: int = Field(answers.SWEEP_EPISODES, ge=1, le=200)
-    seed: int = 0
-    thorough: int | None = Field(None, ge=1, le=500)
-
-
-@app.post("/api/compare/sweep")
-async def sweep(req: SweepRequest):
-    """What the arms do across many instructions, not just the one typed."""
-    sess = session()
-    start_params = np.array(sess.history[sess.cursor]["params"], dtype=np.float64)
-    return answers.sweep(sess.model(), sess.policy_provider(), sess.scan, start_params,
-                         episodes=req.episodes, seed=req.seed, thorough=req.thorough)
 
 
 # --- speech -----------------------------------------------------------------------

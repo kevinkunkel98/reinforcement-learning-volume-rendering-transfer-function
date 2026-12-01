@@ -27,7 +27,7 @@ search 200 from scratch, 0.74–0.75), planning + 200 0.91–0.93.
 
 The repository now holds only the path the thesis uses: task v3, the
 model-based policy (oneshot-v9), planning, search, the viewer, VR and
-/collect. SAC, task v1/v2, the Slicer/MRI/synthetic volumes, the per-class
+/collect (itself removed 2026-11-30 for /study). SAC, task v1/v2, the Slicer/MRI/synthetic volumes, the per-class
 layer opacities and the scene logging are gone; tag `pre-refactor-2026-11-08`
 has them. `rl/episodes.py` replaces the gymnasium environment and
 `rl/evaluate.py` the old evaluation; checked against the previous code:
@@ -170,24 +170,15 @@ on another.
 
 ## Next, in order
 
-1. **User study / preference collection** (needs people, best in the lab):
-   rate before/after renders for policy + planning + search vs. search vs.
-   rule executor; report agreement and the correlation with attainment.
-   `/collect` is ready for it (v3 renders, these conditions as candidate
-   sources, rows in `out/vis_preferences_v3.jsonl`); open: items take
-   ~5–9 s, so prefetching the next item would help raters.
-   Frame it as a human evaluation of the objective, not as RLHF.
-2. **Preference model on the study data** (pending, needs 1's data): logistic
-   regression on the judged pairs (equal/skip dropped, sides as recorded):
-   P(rater picks A) from the per-class differences A − B in log-visibility
-   and brightness relative to the goal (all in the rows' `features`), plus
-   the instruction kind. Baseline: attainment difference alone. Compare
-   held-out log-loss and accuracy (cross-validated by rater, and by patient),
-   against the inter-rater agreement on the anchors as the ceiling. If the
-   per-class model beats attainment, its weights show where the objective
-   diverges from people (e.g. keep-term weight, small organs, occluder
-   fading) → discussion chapter, and the bridge to RLHF as future work. If
-   not, that supports the objective as designed.
+1. **Calibration study** (`/study`, `docs/experiments/2026-11-29-calibration-study.md`):
+   5–8 participants, ~30 min each. Part 1 measures what "a bit / – / a lot /
+   way more|less X", the absolute levels and brightness words mean on the
+   task's scale (candidate values for `goals.VISIBILITY_STRENGTH` etc., no
+   retraining needed); part 2 rates finished answers (viewer, search from the
+   start, rule executor) against their attainment (RQ5). Pilot first, then
+   `tools/analyse_calibration.py`. Replaces the pairwise `/collect` page
+   (removed 2026-11-30, in the git history).
+2. **Re-evaluate the frozen model with the measured values** (no training).
 3. **Scripted VR benchmark** over 2–3 patients × 2 TFs with fixed placement.
    - **Voice latency in the headset, after the 2026-11-26 speed-ups**
      (branch `perf/voice-latency`). On the desktop (RTX 5080) a voice

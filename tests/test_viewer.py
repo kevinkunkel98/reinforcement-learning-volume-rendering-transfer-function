@@ -1,5 +1,5 @@
 """The viewer: a session answering commands in every mode, two-stage policy
-answers, restores and hints, the comparison panel and the routes. Renders
+answers, restores and hints, and the routes. Renders
 with VTK on the synthetic scans (main thread, as the server does)."""
 import asyncio
 
@@ -140,19 +140,6 @@ def test_no_visible_change_hint_at_full_brightness(session):
     hint = no_visible_change_hint({"target": "skeleton", "attribute": "brightness", "direction": "increase"},
                                   bright, bright)
     assert hint == "no visible change -- skeleton already near full brightness"
-
-
-def test_comparison_panel_answers_every_arm(session, policy):
-    model = session.model()
-    params = goals.starting_params()
-    cmd = {"target": "liver", "attribute": "opacity", "direction": "increase", "strength": "moderately"}
-    start_agg, instruction = session.instruction_for(cmd, model, params)
-    arms = answers.compare(model, policy, cmd, instruction, start_agg, params,
-                           lambda p: session.view(p, session.state()["current"]["camera"]), cheap=5, thorough=20)
-    assert set(arms) == {"exact", "search_cheap", "search_thorough", "policy", "policy_keep"}
-    assert all(np.isfinite(arm["attainment"]) and arm["image_b64"] for arm in arms.values())
-    summary = answers.sweep(model, policy, "ts_s9001", params, episodes=3)
-    assert summary["arms"]["policy"]["n"] == 3
 
 
 def test_scan_list_and_labels():
