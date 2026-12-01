@@ -1,4 +1,4 @@
-# Status — 2026-10-19, updated 2026-11-28
+# Status — 2026-10-19, updated 2026-12-02
 
 Snapshot after the switch to model-based RL, task v2 and v3, the instruction
 parser work, planning through the learned model, and the second VR lab
@@ -58,6 +58,10 @@ synthetic scans).
 | 11-14 | **Fresh retrain** (`out/rl_mb_v3d`, Leipzig PC, 8 h 10): three new seeds reproduce v3c within ±0.04 on every arm of the extra splits | same |
 | 11-15 | **Unlabelled shell without the lungs peak** (`transfer.UNLABELLED_PEAKS` = skeleton, soft; `static/tf_table.js`): unlabelled voxels at lung density are air (around the body, scanner field of view, bowel gas), and "show only lungs" / "more lungs" drew them as a blue box. A task change: "other" at the start 19 % → 16 % (ts_s0477). Frozen v3c seed 1, 120 paired val_extra episodes: no significant change (planning + 30 0.71 → 0.69, p = 0.26; planning + 200 0.91 → 0.87, p = 0.08, over patients; median paired difference ≈ 0). Every table above was scored with the old shell | this commit; parser fixes from the same session in `fbc8f21`, `e38bc31` |
 | 11-28 | **SAC on task v3** (fair baseline: same episodes, action, 150k / 300k renders, 3 seeds): answer 0.15–0.16 / 0.22–0.30 vs model-based 0.47–0.48; + 200 renders 0.69–0.77 vs 0.88–0.92. **Frozen model on the new shell**, all splits: planning loses most (test_extra 0.63 → 0.55), planning + 30 falls behind search 200 from the start on test_extra (p = 0.033); thesis numbers stay old-shell, decision open. GPU evaluation: memory leak in `visibility.py` fixed (at most 4 models on the device) | `experiments/2026-11-28-sac-v3.md` |
+| 11-29 | **Calibration study** built (`/study`, method of adjustment on render ladders from 4 val_extra patients + 1–5 ratings of finished answers); first finding while building: the liver's visibility saturates where the render barely shows it, so ladders are spaced by picture change | `experiments/2026-11-29-calibration-study.md` |
+| 11-30 | **Cleanup**: `/collect`, the viewer's compare/sweep panel, one-off dataset tools and the stale COMMANDS.md removed (−2.3k lines) | git `1a321b9` |
+| 12-01 | **Missing evaluations** (12 min on the 2080): budget curve on test 0/10/30/100/200 (plan + 30 0.79 vs search from the start 200 0.70; reproduces the old row), per-kind and per-patient tables, planning ablation on the final task (β = 3 better on val, 0.68 vs 0.64, p = 5e-4; defaults kept), training stages (the first Dyna round carries the gain). All in `main.tex` | `experiments/2026-12-01-thesis-runs.md` |
+| 12-02 | **Command stress test** (`tools/command_stress.py`, 1620 commands on 4 patients + chains): parse 1560/1572 as expected, every scorable command moved the named class the right way, median 0.73 s. Found and fixed `goals.attainment` dividing by zero when the start already meets the goal (crashed the viewer's command in 10 of 12 chains). Renders inspected: strong increases fade occluders (body wall, skeleton) — see 5 | `out/command_stress/gallery.html`, git `914ffe0` |
 | 10-23 | Occluders as keep-repair candidates: never changes the final answer — the goal itself asks for the occluder fade; left off | `experiments/2026-10-23-keep-repair-occluders.md` |
 
 The 10-14 TODO list, item by item:
@@ -170,7 +174,9 @@ on another.
 
 ## Next, in order
 
-1. **Calibration study** (`/study`, `docs/experiments/2026-11-29-calibration-study.md`):
+1. **Calibration study** (`/study`, `docs/experiments/2026-11-29-calibration-study.md`).
+   Before a session: `make llm` (llama-server; Ollama alone takes ~2 s per
+   free-form phrase), nothing else on the GPU:
    5–8 participants, ~30 min each. Part 1 measures what "a bit / – / a lot /
    way more|less X", the absolute levels and brightness words mean on the
    task's scale (candidate values for `goals.VISIBILITY_STRENGTH` etc., no
@@ -200,35 +206,27 @@ on another.
      vtk.js transfer function while in XR, where the custom ray marcher
      draws from its own 9×256 texture (vr_renderer.js); small after the
      `setNodes` fix.
-4. **Missing evaluation pieces for the thesis:** render-budget curve
-   (10/30/100/200) on v3c with and without planning; per-stage training
-   ablation; per-patient table; planning ablation re-run on v3c. Plus the
-   two ablations that answer "why not supervised / why not just gradients"
-   (pending):
-   - **Planning from zero vs from the policy** (~1 h): `rl.model_based.plan`
-     started from a zero residual instead of the policy's action, same steps
-     and restarts, same 300 val/test episodes, paired Wilcoxon. If planning
-     from the policy wins clearly, the policy earns its place even in a pure
-     gradient-planning pipeline.
+4. **Remaining evaluation pieces:** budget curve, per-stage training
+   ablation, per-patient table and the planning ablation are done
+   (2026-12-01, in `main.tex`). Planning from a zero residual is level with
+   planning from the policy on val (0.63 vs 0.64, p = 0.46) — the policy's
+   value shows in the search from it (budget curve), not in the plan alone.
+   Still open, optional:
    - **Behaviour cloning on v3c** (training run): same network and data
-     budget, labels from 200-eval search, same eval protocol. The only BC
-     evidence is from the SAC era on v1 (negative even as MSE fell -- several
-     valid answers averaged); this makes it a current ablation.
-   - **Budget curve on the test split, all budgets** (~45 min on the RTX
-     5080 box, 12 processes, CPU visibility): `docs/thesis/scripts/
-     budget_eval.py` runs the official `rl.evaluate.evaluate_episode` with
-     warm searches at 10/30/100/200 plus the search from the start at the
-     same budgets (v3c seed 1). Started and stopped 2026-11-26; the thesis
-     figure (`docs/thesis/scripts/make_budget.py`) shows only the documented
-     0/30/200 points and cold 200 until it has run. Check: 30/200 must
-     reproduce the seed-1 test row (0.67 / 0.78 / 0.88 / 0.92, cold 0.70).
-   Also: report wall-clock time next to render counts (planning costs ~0.2 s,
-   about 8 renders), and cite differentiable volume rendering (DiffDVR, Weiss
-   & Westermann 2021) in related work as the per-query gradient alternative.
+     budget, labels from 200-eval search. The only BC evidence is from the
+     SAC era on v1.
+   - Report wall-clock time next to render counts (planning ~0.2 s, about
+     8 renders); cite DiffDVR in related work.
+   - β = 3 for planning: better on val; adopting it means one test run.
 5. **Multi-step sessions** (keep repair done 10-23, retraining optional):
    - *Keep repair (done):* the viewer default; report "policy + keep" and
      "plan + 200 + keep" next to the other arms
      (`experiments/2026-10-23-keep-repair-and-refine-budget.md`).
+   - *Confirmed by the 2026-12-02 stress test on 4 patients:* "much more
+     lungs", "also show the liver", "high opacity liver, low opacity lungs"
+     erase the body wall and expose the skeleton. Not changed before the
+     freeze (a task change); part 2 of the study shows how much it costs
+     with people, and it is the discussion chapter's example.
    - *Open thesis decisions* (each changes every reported number):
      occluders at weight 0 let "more lungs" erase soft tissue completely —
      a reduced occluder weight instead
