@@ -199,8 +199,17 @@ def distance(goal: np.ndarray, start: dict, current: dict, weights: dict = None)
 
 
 def attainment(goal, start, final, weights: dict = None) -> float:
-    """1 - distance(final) / distance(start); 1 = goal reached, < 0 = worse."""
-    return 1.0 - distance(goal, start, final, weights) / distance(goal, start, start, weights)
+    """1 - distance(final) / distance(start); 1 = goal reached, < 0 = worse.
+
+    0 when the start already meets the goal ("less soft tissue" after soft
+    tissue was hidden): there is nothing to attain, and the division crashed
+    the viewer's command (2026-12-02, tools/command_stress.py). Evaluation
+    episodes never get here (`rl.episodes.Episode.attainment` checks first),
+    so no reported number changes."""
+    start_distance = distance(goal, start, start, weights)
+    if start_distance <= 1e-9:
+        return 0.0
+    return 1.0 - distance(goal, start, final, weights) / start_distance
 
 
 def is_useless(features: dict) -> bool:
