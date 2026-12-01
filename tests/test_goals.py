@@ -105,3 +105,11 @@ def test_visibility_falls_back_to_the_cpu_when_cuda_cannot_run(monkeypatch):
     monkeypatch.setattr(visibility, "_cuda_problem", lambda: None)
     assert visibility.use_device("auto") == "cuda"
     assert visibility.use_device("cpu") == "cpu"
+
+
+def test_attainment_is_zero_when_the_start_already_meets_the_goal():
+    # "less soft tissue" after soft tissue was hidden: no distance to close (it divided by zero)
+    agg = {"vis": {c: 0.01 for c in goals.GOAL_CLASSES} | {"soft": 0.0, "other": 0.1},
+           "bright": {c: 0.5 for c in goals.GOAL_CLASSES}, "coverage": 0.5}
+    goal = goals.goal_vector({})
+    assert goals.attainment(goal, agg, agg) == 0.0
