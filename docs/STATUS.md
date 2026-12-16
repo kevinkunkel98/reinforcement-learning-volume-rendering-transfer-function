@@ -175,9 +175,8 @@ on another.
 ## Next, in order
 
 1. **Calibration study** (`/study`, `docs/experiments/2026-11-29-calibration-study.md`).
-   Before a session: `make llm` (llama-server; Ollama alone takes ~2 s per
-   free-form phrase), nothing else on the GPU:
-   5–8 participants, ~30 min each. Part 1 measures what "a bit / – / a lot /
+   5 participants, ~15 min each (38 trials; the page shows pre-rendered
+   images, so no LLM is needed -- `make llm` matters for live viewer demos). Part 1 measures what "a bit / – / a lot /
    way more|less X", the absolute levels and brightness words mean on the
    task's scale (candidate values for `goals.VISIBILITY_STRENGTH` etc., no
    retraining needed); part 2 rates finished answers (viewer, search from the

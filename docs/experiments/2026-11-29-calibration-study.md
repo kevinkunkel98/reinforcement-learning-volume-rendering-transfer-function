@@ -13,7 +13,8 @@ long as they stay inside the trained range (|change| ≤ 1.0).
 
 ## Design
 
-A few participants (5–8), about 30 minutes each, one sitting, a desktop
+Five participants, about 15 minutes each (38 trials; shortened from 66
+trials / ~30 min on 2026-12-04, commit `46b53fa`), one sitting, a desktop
 screen. Code: `calibration.py` (plan, logging), `static/study.{html,js}`
 (page at `/study`), `tools/make_calibration_study.py` (renders),
 `tools/analyse_calibration.py` (summary).
@@ -24,22 +25,22 @@ tissue (kidneys reach about 1 % of the image at most). Start: a task start
 drawn as episodes are, the draw in which these classes show best. Viewer
 camera and the viewer's shell (skeleton, soft).
 
-**Part 1, method of adjustment (~55 trials).** Start image left, the
+**Part 1, method of adjustment (29 trials, ~9 min).** Start image left, the
 instruction above, a slider that steps the right image through a ladder of
 renders in which only the named class changes: its peak height (visibility)
 or its colour (brightness). The participant stops where the image matches.
-- relative: 4 words × more/less × 5 = 40; the start leaves at least 8
+- relative: 4 words × more/less × 2 = 16; the start leaves at least 8
   steps in the asked direction;
-- absolute: low / medium / high × 2 = 6;
+- absolute: low / medium / high × 1 = 3;
 - brightness: a bit / – / a lot × brighten/darken = 6;
-- 2 practice trials first, 4 trials repeated at the end (test-retest).
+- 2 practice trials first, 2 trials repeated at the end (test-retest).
 The slider never starts on the start image. Stored: the *measured* change of
 the chosen render (log10 visibility, share of the ceiling, or brightness),
 and whether the pick sits at a ladder end (censored).
 
-**Part 2, ratings (12 trials).** Start, instruction (the task's sampler)
+**Part 2, ratings (9 trials, ~2 min).** Start, instruction (the task's sampler)
 and one finished answer: the viewer's (policy + planning + 200 renders),
-search from the start (200), or the rule executor, 4 each. "How well does
+search from the start (200), or the rule executor, 3 each. "How well does
 the right image follow the instruction?" 1–5. The answer's attainment is
 stored, never shown.
 
@@ -70,8 +71,11 @@ the constants alone can fix.
 4. Before starting: one sentence of context ("you will tell a 3D viewer how
    to change a CT rendering"), no hint about the numbers. Note role
    (radiologist / clinician / student / other) and VR/CT experience on
-   paper next to the code.
-5. After: `.venv/bin/python -m tools.analyse_calibration`.
+   paper next to the code. Session: briefing 2 min, part 1 9 min, part 2
+   2 min, debrief 2 min (which words were hard to set).
+5. Before a session: `make llm` is not needed (the study uses pre-rendered
+   images), but nothing else heavy on the GPU while the viewer runs.
+6. After: `.venv/bin/python -m tools.analyse_calibration`.
 
 ## Analysis
 
