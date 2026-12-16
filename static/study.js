@@ -105,7 +105,7 @@ async function showTrial() {
   moves = 0;
   await imagesLoaded();
   shownAt = performance.now();
-  (adjusting ? el("slider") : el("rate-controls").querySelector("button")).focus();
+  (adjusting ? el("slider") : el("rate-controls").querySelector("button")).focus({ preventScroll: true });
 }
 
 async function submit(fields) {

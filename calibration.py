@@ -131,11 +131,11 @@ LEVELS = tuple(goals.ABSOLUTE_LEVEL)
 CLASS_LABEL = {"skeleton": "bone", "lungs": "lungs", "soft": "soft tissue", "vessels": "vessels",
                "liver": "liver", "kidneys": "kidneys", "spleen": "spleen", "heart": "heart"}
 
-RELATIVE_PER_CELL = 5     # trials per (strength, direction): 4 x 2 x 5 = 40
-ABSOLUTE_PER_LEVEL = 2    # 3 x 2 = 6
+RELATIVE_PER_CELL = 2     # trials per (strength, direction): 4 x 2 x 2 = 16 (a 15-minute session)
+ABSOLUTE_PER_LEVEL = 1    # 3
 BRIGHT_PER_CELL = 1       # 3 x 2 = 6
-REPEATS = 4               # relative trials shown again at the end (test-retest)
-RATINGS = 12              # part B
+REPEATS = 2               # relative trials shown again at the end (test-retest)
+RATINGS = 9               # part B: 3 per source
 PRACTICE = 2
 HEADROOM_RUNGS = 8        # picture steps the start leaves in the asked direction
 FIRST_VISIBLE_RUNG = 2    # rungs 0-1 show the class (almost) not at all
