@@ -11,6 +11,10 @@ The policy reads the goal as numbers (`rl.episodes.build_observation`), so
 values measured here can replace the constants **without retraining**, as
 long as they stay inside the trained range (|change| ≤ 1.0).
 
+Written-up protocol for the supervisors (thesis layout, with screenshots):
+`docs/calibration-study/calibration-study.pdf` (source `calibration-study.tex`,
+compile with `tectonic calibration-study.tex` in that folder).
+
 ## Design
 
 Five participants, about 15 minutes each (38 trials; shortened from 66

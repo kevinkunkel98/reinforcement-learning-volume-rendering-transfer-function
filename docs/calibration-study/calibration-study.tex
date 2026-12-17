@@ -1,0 +1,332 @@
+% =========================================================================
+% Calibration study -- protocol for the supervisors, in the layout of the
+% master's thesis (docs/thesis/main.tex): same class options, page geometry,
+% headings, running header and Leipzig title page.
+%
+% Compile with tectonic, XeLaTeX or pdfLaTeX; images in img/. The Leipzig
+% logo is optional (img/leipzig-logo.png, as in the thesis's figures/).
+% =========================================================================
+\documentclass[12pt, a4paper]{article}
+
+%%% PACKAGES (as in the thesis) %%%
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[main=english, ngerman]{babel}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[capitalise, noabbrev]{cleveref}
+
+%%% SETUP %%%
+\newcommand{\docTitle}{How Much Is ``a Bit More''? A Calibration Study of the Instruction Strengths}
+\newcommand{\thesisTitle}{Learning Human-Preferred Transfer-Function Adjustments for Interactive Medical Volume Rendering}
+\newcommand{\thesisAuthor}{Kevin Kunkel}
+\newcommand{\thesisProgramme}{M.Sc. Informatik}
+\newcommand{\thesisSupervisorOne}{Prof. Dr. Gerik Scheuermann}
+\newcommand{\thesisSupervisorTwo}{Dr. Thomas Wischgoll}
+\newcommand{\thesisSupervisorThree}{Dr. Baldwin Nsonga}
+
+\hypersetup{hidelinks, pdftitle={\docTitle}, pdfauthor={\thesisAuthor}}
+
+% An image that may be missing: a grey box instead of an error (as in the thesis).
+\newcommand{\maybegraphic}[2][width=0.9\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][3cm][c]{0.8\linewidth}{\centering\small\color{gray}\itshape
+  Missing image: \texttt{\detokenize{#2}}}}}}
+
+% Sections as "1  Title", like the thesis's chapters, one size down; the
+% running header as "1  Title".
+\titleformat{\section}[hang]{\normalfont\Large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+\titleformat{\subsection}[hang]{\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+
+\pagestyle{fancy}
+\fancyhf{}
+% The section in effect at the top of the page (sections, unlike the
+% thesis's chapters, start mid-page): TeX's top mark, else the page's first
+% (plain TeX marks, so it also works on LaTeX kernels before 2022).
+\makeatletter
+\newcommand{\topsection}{\expandafter\@leftmark\topmark\@empty\@empty}
+\newcommand{\firstsection}{\expandafter\@leftmark\firstmark\@empty\@empty}
+\fancyhead[R]{\if\relax\detokenize\expandafter{\topmark}\relax\firstsection\else\topsection\fi}
+\makeatother
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\newcommand{\say}[1]{\emph{``#1''}}
+
+\hyphenation{Trans-fer-funk-tion Houns-field trans-fer-func-tion}
+
+\begin{document}
+
+% =========================================================================
+% TITLE PAGE (the thesis's, with "Studienprotokoll" for "Masterarbeit")
+% =========================================================================
+\newgeometry{top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm}
+\begin{titlepage}
+  \centering
+  \IfFileExists{img/leipzig-logo.png}{\includegraphics[width=0.38\linewidth]{img/leipzig-logo.png}\par}{}
+  \vspace{0.6cm}
+  {\normalsize Universität Leipzig\\Fakultät für Mathematik und Informatik\\Institut für Informatik\par}
+  \vspace{1.2cm}
+  {\LARGE\bfseries How Much Is \say{a Bit More}?\par}
+  \vspace{0.3cm}
+  {\Large A Calibration Study of the Instruction Strengths\par}
+  \vspace{0.9cm}
+  % The liver ladder of one held-out patient: what a participant steps through.
+  \maybegraphic[width=\linewidth, height=6.4cm, keepaspectratio]{img/ladder_grid.png}\par
+  \vspace{0.9cm}
+  {\large Studienprotokoll\\[0.2em] {\normalsize zur Masterarbeit \emph{\thesisTitle}}\par}
+  \vspace{0.6cm}
+  {\normalsize vorgelegt von\\[0.2em] {\large\bfseries \thesisAuthor}\\[0.1em] \thesisProgramme\par}
+  \vfill
+  {\normalsize
+  \begin{tabular}{@{}r@{\quad}l@{}}
+    Betreuer: & \thesisSupervisorOne \\
+              & \thesisSupervisorTwo \\
+              & \thesisSupervisorThree \\[0.6em]
+              & Leipzig, \today
+  \end{tabular}\par}
+\end{titlepage}
+\restoregeometry
+
+\newgeometry{top=2.5cm, bottom=2.5cm, inner=3.5cm, outer=2.5cm,
+             headheight=15pt, headsep=0.5cm, includehead}
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+\markboth{Summary}{}
+
+The viewer turns spoken instructions such as \say{a bit less bone} into
+transfer-function edits by giving the named organ a target share of the
+image. How far \say{a bit}, the bare verb, \say{a lot} and \say{way} should
+move it was set by hand. This study measures it: five participants step a
+slider through pre-rendered images until the image matches an instruction,
+and rate finished answers of the system, in about 15 minutes each.
+
+\begin{center}
+  \small
+  \begin{tabular}{cccc}
+    \toprule
+    Participants & Time per person & Trials & CT patients (never trained on) \\
+    \midrule
+    5 & $\approx$\,15 min & 38 & 4 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+The measured values can replace the hand-set ones without retraining, and the
+ratings test whether attainment, the success measure of the thesis, agrees
+with people (RQ5).
+
+% =========================================================================
+\section{Why This Study}
+\label{sec:why}
+
+The goal of an instruction is a fixed factor on the named organ's share of the
+image, set by the author, not measured: \say{a bit} $= \times 1.4$ ($0.15$ in
+$\log_{10}$), the bare verb $= \times 2$ ($0.3$), \say{a lot} $= \times 4$ ($0.6$).
+Two questions follow:
+
+\begin{enumerate}
+  \item \textbf{Calibration.} What change do people mean by each word? The
+    policy receives the goal as numbers, so measured values inside the trained
+    range replace the hand-set ones \emph{without retraining}.
+  \item \textbf{Validation (RQ5).} Does attainment, the measure used throughout
+    the thesis, agree with how people judge a finished result?
+\end{enumerate}
+
+What the study does \emph{not} change: the main result tables stay as they
+are (freeze mid-January). It adds the measured values, one re-evaluation of
+the frozen model with them (no training, minutes on a GPU) and a
+rating-versus-attainment correlation.
+
+% =========================================================================
+\section{Design}
+\label{sec:design}
+
+\subsection{Participants and Setting}
+Five people, about 15 minutes each, one at a time on a desktop screen in a
+quiet room; no medical background is required. Each gets an anonymous code
+(P01--P05). Role (student, researcher, clinician) and prior experience with CT
+or 3D viewers are noted on paper next to the code; nothing else is recorded.
+
+\subsection{Material}
+\begin{itemize}
+  \item \textbf{Four CT scans} from the held-out set \texttt{val\_extra}
+    (TotalSegmentator v2), never used in training or development.
+  \item \textbf{Three organs large enough to judge}: bone, liver, soft tissue.
+    Kidneys, spleen and vessels occupy about 1\,\% of the image at most.
+  \item \textbf{Renders as the viewer shows them} (same camera and transfer
+    function layout, \cref{fig:viewer}), pre-computed so every participant
+    sees the same images.
+\end{itemize}
+
+\begin{figure}[tbp]
+  \centering
+  \maybegraphic[width=0.88\linewidth]{img/viewer.png}
+  \caption[The viewer]{The viewer the instructions come from, after \say{a lot
+    more bone} (policy answer, refined with a short search). The study uses the
+    same renderer, camera and pipeline, with pre-computed images.}
+  \label{fig:viewer}
+\end{figure}
+
+\subsection{Part 1: Method of Adjustment}
+The left image is the start, the right image changes with a slider
+(\cref{fig:part1}); only the named organ changes, in opacity or, for
+brightness, in colour. The participant stops where the right image matches the
+instruction and presses \emph{Enter}. The slider never starts on the start
+image, so nobody is anchored on \say{no change}. \Cref{tab:part1} lists the
+trials; they come in random order.
+
+\begin{figure}[tbp]
+  \centering
+  \maybegraphic[width=0.9\linewidth]{img/study_adjust.png}
+  \caption[Part 1 of the study]{Part 1 in the browser (\texttt{/study}). The
+    instruction on top; the slider steps through 21 pre-rendered images of the
+    same patient in which only the named organ changes.}
+  \label{fig:part1}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption[Trials of part 1]{Part 1: 29 trials, about 9 minutes.}
+  \label{tab:part1}
+  \begin{tabularx}{\linewidth}{lXr}
+    \toprule
+    Block & Instructions & Trials \\
+    \midrule
+    Practice   & \say{more bone}, \say{less liver} (not analysed) & 2 \\
+    Relative   & \emph{a bit / -- / a lot / way} $\times$ \emph{more / less} $\times$ 2 & 16 \\
+    Absolute   & \emph{low / medium / high opacity for the \dots} & 3 \\
+    Brightness & \emph{brighten / darken} $\times$ \emph{a bit / -- / a lot} & 6 \\
+    Repeats    & two relative trials again (test--retest) & 2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The fourth word, \say{way more / way less}, tests whether a level above
+\say{a lot} is needed; the parser currently maps \say{extremely}, \say{way} and
+\say{a lot} to the same value.
+
+\subsection{Part 2: Ratings}
+Start and a finished answer side by side with the instruction
+(\cref{fig:part2}); the participant rates \say{How well does the right image
+follow the instruction?} from 1 (not at all) to 5 (exactly). Three answers of
+each kind, blind and in random order: the viewer's answer (policy + planning +
+200 renders of search), a search from the start (200 renders), and the rule
+executor. Each answer's attainment is stored, never shown.
+
+\begin{figure}[tbp]
+  \centering
+  \maybegraphic[width=0.9\linewidth]{img/study_rate.png}
+  \caption[Part 2 of the study]{Part 2: rating a finished answer (keys 1--5).}
+  \label{fig:part2}
+\end{figure}
+
+\subsection{Session Plan}
+
+\begin{table}[ht]
+  \centering
+  \caption[Session plan]{One session, about 15 minutes.}
+  \label{tab:session}
+  \begin{tabularx}{\linewidth}{rXr}
+    \toprule
+    & Step & Minutes \\
+    \midrule
+    1 & Welcome, consent, code; one sentence of context: \say{you will tell a 3D
+        viewer how to change a CT rendering}, nothing about the numbers & 2 \\
+    2 & Part 1 including practice & 9 \\
+    3 & Part 2 & 2 \\
+    4 & Debrief: which words were hard to set, anything unclear & 2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+\section{How the Images Are Made}
+\label{sec:images}
+
+A ladder is a sweep of the organ's peak height in the transfer function,
+everything else fixed. Its 21 rungs are spaced by \emph{equal change in the
+picture} (mean pixel difference), not by equal steps of the measure, because
+the two diverge strongly (\cref{fig:ladder}). Each response stores the
+\emph{measured} change of the chosen render, so the analysis stays on the
+scale the task uses.
+
+\begin{figure}[tbp]
+  \centering
+  \maybegraphic[width=0.82\linewidth]{img/ladder_grid.png}
+  \caption[A ladder of renders]{Eight of the 21 rungs of the liver ladder on
+    one held-out patient, with the liver's measured share of the image. From
+    rung 9 on the picture still changes a lot (faint to solid liver) while the
+    measure moves from 1.24\,\% to 1.38\,\% only.}
+  \label{fig:ladder}
+\end{figure}
+
+That the measure saturates where the picture does not is itself a finding for
+the discussion chapter of the thesis: if people want a large visible change,
+the measure can barely express it.
+
+% =========================================================================
+\section{Analysis}
+\label{sec:analysis}
+
+\begin{itemize}
+  \item \textbf{Per word and direction:} the median chosen change, first per
+    participant, then the median over participants with a bootstrap 95\,\%
+    interval, against the current value. Choices at a ladder end count as
+    censored.
+  \item \textbf{Distinct levels:} do \say{a bit}, the bare word, \say{a lot}
+    and \say{way} separate? Overlapping levels merge; if \say{way} sits clearly
+    above \say{a lot}, the parser gets a fourth level.
+  \item \textbf{Log scale:} the chosen change should not depend on how visible
+    the organ was at the start (Spearman correlation near 0), as the task
+    assumes.
+  \item \textbf{Consistency:} difference between a trial and its repeat.
+  \item \textbf{Validation:} mean rating per answer type; Spearman correlation
+    between rating and attainment.
+\end{itemize}
+
+With five people there are about 10 choices per word and direction, 20 per
+word pooled: enough to see whether the hand-set values are roughly right and
+whether the levels separate. The intervals over five people will be wide; the
+thesis reports them as a calibration estimate, not a population value.
+
+% =========================================================================
+\section{Known Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item Five participants, mostly non-clinicians; clinical users may mean
+    different things.
+  \item Instructions are in English, the language of the viewer.
+  \item Answers to strong increases can fade the tissue in front of an organ
+    (body wall, ribs). The measure allows it, people may not; part 2 shows how
+    much it costs, and nothing is changed before the study.
+  \item Small organs and brightness changes are hard to see and will scatter
+    most.
+\end{itemize}
+
+% =========================================================================
+\section{Data and Ethics}
+\label{sec:ethics}
+
+Anonymous codes only: no names, no audio, no images of participants. Answers
+are stored locally, one line per trial, and used only for the thesis.
+Participation is voluntary and can be stopped at any time without giving a
+reason.
+
+\paragraph{Open question for the supervisors.} Does an anonymous perception
+study of this size need approval by the faculty's ethics committee?
+
+\end{document}
