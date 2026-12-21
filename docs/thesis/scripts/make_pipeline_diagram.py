@@ -101,7 +101,7 @@ def main():
     p1 = box(ax, 2.5, 13, 31, 28, [("Policy", "b"), ("one forward pass", ""), ("0 renders", "")],
              rl=True, number=POLICY)
     p2 = box(ax, 35.5, 13, 64, 28, [("Planning", "b"), ("gradients through the model", ""),
-                                    ("0 renders, ≈ 0.1–0.2 s", "")], rl=True, number=PLANNING)
+                                    ("0 renders, $\\approx$0.1–0.2 s", "")], rl=True, number=PLANNING)
     p3 = box(ax, 68.5, 13, 97.5, 28, [("Search", "b"), ("hill climbing from the plan", ""),
                                       (f"30 renders → {SEARCH30}", "")], rl=True, number=f"200 → {SEARCH200}")
     arrow(ax, (speech[2], 36.75), (parser[0], 36.75))

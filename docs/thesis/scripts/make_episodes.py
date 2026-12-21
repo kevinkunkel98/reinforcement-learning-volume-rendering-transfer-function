@@ -102,38 +102,117 @@ def render_rows(policy, episodes, indices):
     return out
 
 
+KIND_COLOURS = {"relative": ts.BLUE, "absolute": ts.PURPLE, "compound": ts.ORANGE,
+                "show_only": ts.GREEN, "brightness": "#9a6700"}
+HEADERS = ["Start", "Policy", "+ Planning", "+ 200 renders"]
+SUBHEADERS = ["", "one forward pass", "through the model", "warm search"]
+
+
+def attainment_colour(value):
+    """Red below 0, amber up to 0.5, green above; the badge colour."""
+    if value < 0.0:
+        return ts.RED
+    if value < 0.5:
+        return "#bf8700"
+    if value < 0.8:
+        return "#4d9a2a"
+    return ts.GREEN
+
+
+def rounded_image(ax, image, radius=0.06, edge=None):
+    """`image` in `ax` with rounded corners; optional coloured outline."""
+    from matplotlib.patches import FancyBboxPatch
+    shown = ax.imshow(image, extent=(0, 1, 0, 1), aspect="auto")
+    box = FancyBboxPatch((0, 0), 1, 1, boxstyle=f"round,pad=0,rounding_size={radius}",
+                         transform=ax.transAxes, facecolor="none", edgecolor="none")
+    ax.add_patch(box)
+    shown.set_clip_path(box)
+    if edge is not None:
+        ax.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle=f"round,pad=0,rounding_size={radius}",
+                                    transform=ax.transAxes, facecolor="none", edgecolor=edge,
+                                    linewidth=1.6, clip_on=False, zorder=5))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+
 def draw(rows, name):
-    box = ts.crop_box([im for r in rows for im in r["images"]])
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+    box = ts.crop_box([im for r in rows for im in r["images"]], margin=14)
     h, w = box[3] - box[1], box[2] - box[0]
-    label_w = 1.35
-    cell_w = (6.1 - label_w) / len(COLUMNS)
+    width, label_w, gap = 6.3, 1.55, 0.05
+    cell_w = (width - label_w - gap * len(HEADERS)) / len(HEADERS)
     cell_h = cell_w * h / w
-    fig = plt.figure(figsize=(6.1, len(rows) * (cell_h + 0.22) + 0.45))
-    gs = fig.add_gridspec(len(rows), len(COLUMNS) + 1, width_ratios=[label_w / cell_w] + [1] * len(COLUMNS),
-                          wspace=0.04, hspace=0.18, left=0.0, right=1.0, top=1 - 0.4 / fig.get_figheight(),
-                          bottom=0.02)
+    row_h, header_h = cell_h + 0.16, 0.56
+    height = header_h + len(rows) * row_h
+    fig = plt.figure(figsize=(width, height))
+
+    def axes_at(x, y, ww, hh):        # inches from the top-left corner
+        return fig.add_axes([x / width, 1 - (y + hh) / height, ww / width, hh / height])
+
+    x_cells = [label_w + gap + c * (cell_w + gap) for c in range(len(HEADERS))]
+    for c, (title, sub) in enumerate(zip(HEADERS, SUBHEADERS)):
+        xc = (x_cells[c] + cell_w / 2) / width
+        final = c == len(HEADERS) - 1
+        fig.text(xc, 1 - 0.15 / height, title, ha="center", va="center", fontsize=8.6,
+                 fontweight="bold", color=ts.BLUE if final else ts.INK)
+        if sub:
+            fig.text(xc, 1 - 0.31 / height, sub, ha="center", va="center", fontsize=6.6,
+                     style="italic", color=ts.MUTED)
+    # one timeline under the titles: start -> policy -> planning -> search
+    y_line = 1 - 0.46 / height
+    centres = [(x + cell_w / 2) / width for x in x_cells]
+    fig.add_artist(FancyArrowPatch((centres[0], y_line), (centres[-1] + 0.5 * cell_w / width, y_line),
+                                   transform=fig.transFigure, arrowstyle="-|>", mutation_scale=8,
+                                   color=ts.GRID, linewidth=1.2, zorder=1))
+    for c, xc in enumerate(centres):
+        final = c == len(centres) - 1
+        fig.add_artist(plt.Circle((xc, y_line), 0.028 / width, transform=fig.transFigure,
+                                  facecolor=ts.BLUE if final else ts.MUTED, edgecolor="white",
+                                  linewidth=0.8, zorder=2))
+
     for r, row in enumerate(rows):
-        text_ax = fig.add_subplot(gs[r, 0])
-        text_ax.axis("off")
-        quoted = "\n".join(textwrap.wrap(f"“{row['text']}”", width=22))
-        text_ax.text(0.0, 0.54, quoted, ha="left", va="bottom", fontsize=7.6, transform=text_ax.transAxes,
-                     linespacing=1.2)
-        text_ax.text(0.0, 0.48, f"{KIND_NAMES.get(row['kind'], row['kind'])} · {row['volume']}",
-                     ha="left", va="top", fontsize=6.6, color=ts.MUTED, transform=text_ax.transAxes)
+        top = header_h + r * row_h
+        # label card
+        card = axes_at(0.0, top + 0.04, label_w - 0.06, cell_h)
+        card.axis("off")
+        card.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.06",
+                                      transform=card.transAxes, facecolor=ts.PANEL, edgecolor=ts.GRID,
+                                      linewidth=0.6))
+        colour = KIND_COLOURS.get(row["kind"], ts.INK)
+        card.text(0.08, 0.86, KIND_NAMES.get(row["kind"], row["kind"]).upper(), transform=card.transAxes,
+                  ha="left", va="center", fontsize=5.8, fontweight="bold", color="white",
+                  bbox=dict(boxstyle="round,pad=0.35,rounding_size=0.6", facecolor=colour, edgecolor="none"))
+        quoted = "\n".join(textwrap.wrap(f"\u201c{row['text']}\u201d", width=20))
+        card.text(0.08, 0.52, quoted, transform=card.transAxes, ha="left", va="center", fontsize=8.0,
+                  style="italic", color=ts.INK, linespacing=1.25)
+        card.text(0.08, 0.12, row["volume"], transform=card.transAxes, ha="left",
+                  va="center", fontsize=6.2, color=ts.MUTED, family="monospace")
         for c, image in enumerate(row["images"]):
-            ax = fig.add_subplot(gs[r, c + 1])
-            ax.imshow(ts.crop(image, box))
-            ax.set_xticks([])
-            ax.set_yticks([])
-            for spine in ax.spines.values():
-                spine.set_visible(False)
-            if r == 0:
-                ax.set_title(COLUMNS[c], fontsize=7.6, pad=4)
-            if c > 0:
-                value = round(float(row["attainment"][c - 1]), 2) + 0.0   # no "-0.00"
-                ax.text(0.5, -0.03, f"{value:.2f}", transform=ax.transAxes, ha="center", va="top",
-                        fontsize=7.4, color=ts.BLUE if c == 3 else ts.INK)
+            final = c == len(HEADERS) - 1
+            ax = axes_at(x_cells[c], top + 0.04, cell_w, cell_h)
+            rounded_image(ax, ts.on_black(ts.crop(image, box)), edge=ts.BLUE if final else None)
+            if c == 0:
+                continue
+            value = round(float(row["attainment"][c - 1]), 2) + 0.0   # no "-0.00"
+            ax.text(0.95, 0.05, f"{value:.2f}", transform=ax.transAxes, ha="right", va="bottom",
+                    fontsize=7.4 if final else 6.8, fontweight="bold", color="white", zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.3,rounding_size=0.5",
+                              facecolor=attainment_colour(value), edgecolor="none", alpha=0.95))
     ts.save(fig, name, dpi=300)
+
+
+ROWS_CACHE = "out/thesis/episodes_rows_{}.pkl"
+
+
+def cached_rows(policy, episodes, indices, name):
+    import pickle
+    path = ROWS_CACHE.format(name)
+    if os.path.exists(path) and os.environ.get("RERENDER") != "1":
+        return pickle.load(open(path, "rb"))
+    rows = render_rows(policy, episodes, indices)
+    pickle.dump(rows, open(path, "wb"))
+    return rows
 
 
 def main():
@@ -144,8 +223,8 @@ def main():
     rows = scores(policy, episodes)
     random, failures = pick(rows)
     print(f"[episodes] random {random}, failures {failures}")
-    draw(render_rows(policy, episodes, random), "episodes_random.png")
-    draw(render_rows(policy, episodes, failures), "episodes_failures.png")
+    draw(cached_rows(policy, episodes, random, "random"), "episodes_random.png")
+    draw(cached_rows(policy, episodes, failures, "failures"), "episodes_failures.png")
 
 
 if __name__ == "__main__":

@@ -83,7 +83,7 @@ def draw_tf(ax, params):
 
 
 def draw(tiles):
-    box = ts.crop_box([t["image"] for t in tiles], margin=4)
+    box = ts.crop_box([t["image"] for t in tiles], margin=10)
     images = [ts.crop(t["image"], box) for t in tiles]
     h, w = images[0].shape[:2]
     n = len(tiles)
@@ -94,8 +94,10 @@ def draw(tiles):
     fig = plt.figure(figsize=(width, render_h + tf_h + 0.08))
     for k, (tile, image) in enumerate(zip(tiles, images)):
         x0 = k / n
-        ax = fig.add_axes([x0, (tf_h + 0.08) / fig.get_figheight(), 1 / n, render_h / fig.get_figheight()])
-        ax.imshow(image)
+        gap = 0.006
+        ax = fig.add_axes([x0 + gap, (tf_h + 0.08) / fig.get_figheight(), 1 / n - 2 * gap,
+                           render_h / fig.get_figheight()])
+        ax.imshow(ts.on_black(image), aspect="auto")
         ax.axis("off")
         inset = fig.add_axes([x0 + 0.12 / n, 0.0, 0.76 / n, tf_h / fig.get_figheight()])
         draw_tf(inset, tile["params"])
