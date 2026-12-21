@@ -14,3 +14,7 @@ data/totalseg/
 .superpowers/
 literature/*.pdf
 certs/
+
+# The thesis text is written outside the repository (Overleaf); the file is
+# kept locally only. Figures, scripts and references.bib stay tracked.
+docs/thesis/main.tex
