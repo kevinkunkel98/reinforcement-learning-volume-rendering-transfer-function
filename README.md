@@ -14,7 +14,7 @@ one workstation with a small local language model, by voice, in the browser
 and in VR.
 
 <p align="center">
-  <img src="docs/screenshots/ui.png" width="85%" alt="The viewer: a CT render, the instruction history with each command's effect on visible anatomy, and the anatomy visibility panel" />
+  <img src="docs/screenshots/teaser.png" width="100%" alt="One CT scan, four spoken instructions: each render is the viewer's answer to the command below it, with the resulting transfer function, one coloured peak per organ class" />
 </p>
 
 ## How it works
