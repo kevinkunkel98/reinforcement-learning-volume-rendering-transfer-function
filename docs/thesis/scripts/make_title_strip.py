@@ -11,6 +11,7 @@ throwaway session. Light theme, renders on a transparent background
 import os
 import pickle
 import tempfile
+import textwrap
 
 import thesis_style as ts  # noqa: F401  (sets the working directory and style first)
 import matplotlib.pyplot as plt
@@ -64,44 +65,53 @@ def tf_curves(params):
 
 
 def draw_tf(ax, params):
+    """The transfer function as glowing curves on black, a thin baseline below."""
     hu, curves = tf_curves(params)
-    top = max(0.05, max(float(c.max()) for _, c in curves)) * 1.15
+    top = max(0.05, max(float(c.max()) for _, c in curves)) * 1.12
     for colour, curve in curves:
         if curve.max() < 1e-3:
             continue
-        ax.fill_between(hu, curve, color=colour, alpha=0.55, linewidth=0)
-        ax.plot(hu, curve, color=np.array(colour) * 0.65, linewidth=0.6)
+        ax.fill_between(hu, curve, color=colour, alpha=0.45, linewidth=0)
+        ax.plot(hu, curve, color=np.clip(np.array(colour) * 1.1, 0, 1), linewidth=0.7)
+    ax.axhline(0, color="#6e7781", linewidth=0.6)
     ax.set_xlim(*HU_RANGE)
     ax.set_ylim(0, top)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.grid(False)
-    for spine in ax.spines.values():
-        spine.set_visible(True)
-        spine.set_color(ts.INK)
-        spine.set_linewidth(0.6)
+    ax.set_facecolor("black")
+    ax.axis("off")
 
 
 def draw(tiles):
-    box = ts.crop_box([t["image"] for t in tiles], margin=10)
+    """A black band as wide as the cover text: renders, their transfer functions and
+    the spoken command in quotes below each."""
+    box = ts.crop_box([t["image"] for t in tiles], margin=4)
     images = [ts.crop(t["image"], box) for t in tiles]
     h, w = images[0].shape[:2]
     n = len(tiles)
-    width = 6.1
-    cell = width / n
+    page_w, side, gap = 6.30, 0.22, 0.14          # inches (the cover text width, 16 cm)
+    cell = (page_w - 2 * side - (n - 1) * gap) / n
     render_h = cell * h / w
-    tf_h = 0.42
-    fig = plt.figure(figsize=(width, render_h + tf_h + 0.08))
+    top_pad, tf_h, tf_gap, text_h, bottom_pad = 0.28, 0.30, 0.10, 0.40, 0.22
+    fig_h = top_pad + render_h + tf_gap + tf_h + text_h + bottom_pad
+    fig = plt.figure(figsize=(page_w, fig_h), facecolor="black")
+
+    def box_at(x, y, bw, bh):                     # inches from bottom-left to figure fraction
+        return [x / page_w, y / fig_h, bw / page_w, bh / fig_h]
+
     for k, (tile, image) in enumerate(zip(tiles, images)):
-        x0 = k / n
-        gap = 0.006
-        ax = fig.add_axes([x0 + gap, (tf_h + 0.08) / fig.get_figheight(), 1 / n - 2 * gap,
-                           render_h / fig.get_figheight()])
+        x = side + k * (cell + gap)
+        y_render = fig_h - top_pad - render_h
+        ax = fig.add_axes(box_at(x, y_render, cell, render_h))
         ax.imshow(ts.on_black(image), aspect="auto")
         ax.axis("off")
-        inset = fig.add_axes([x0 + 0.12 / n, 0.0, 0.76 / n, tf_h / fig.get_figheight()])
+        y_tf = y_render - tf_gap - tf_h
+        inset = fig.add_axes(box_at(x + 0.08 * cell, y_tf, 0.84 * cell, tf_h))
         draw_tf(inset, tile["params"])
-    ts.save(fig, "title_renders.png", dpi=300)
+        quote = "\u201c" + "\n".join(textwrap.wrap(tile["text"], 29)) + "\u201d"
+        fig.text((x + cell / 2) / page_w, (y_tf - 0.07) / fig_h, quote, ha="center", va="top",
+                 color="#d0d7de", fontsize=7.6, style="italic", linespacing=1.25)
+    fig.savefig(os.path.join(ts.FIG_DIR, "title_renders.png"), dpi=300, facecolor="black")
+    plt.close(fig)
+    print("[figure] wrote figures/title_renders.png")
 
 
 if __name__ == "__main__":
