@@ -1,7 +1,7 @@
 % =========================================================================
 % Calibration study -- protocol for the supervisors, in the layout of the
 % master's thesis (docs/thesis/main.tex): same class options, page geometry,
-% headings, running header and Leipzig title page.
+% headings, running header, and Leipzig title page.
 %
 % Compile with tectonic, XeLaTeX or pdfLaTeX; images in img/. The Leipzig
 % logo is optional (img/leipzig-logo.png, as in the thesis's figures/).
@@ -23,20 +23,21 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{hyperref}
-\usepackage[capitalise, noabbrev]{cleveref}
+\usepackage[capitalize, noabbrev]{cleveref}
 
 %%% SETUP %%%
 \newcommand{\docTitle}{How Much Is ``a Bit More''? A Calibration Study of the Instruction Strengths}
-\newcommand{\thesisTitle}{Learning Human-Preferred Transfer-Function Adjustments for Interactive Medical Volume Rendering}
+\newcommand{\thesisTitle}{Voice Interaction for Virtual Environments in Volume Rendering Applications}
 \newcommand{\thesisAuthor}{Kevin Kunkel}
-\newcommand{\thesisProgramme}{M.Sc. Informatik}
+\newcommand{\thesisProgram}{M.Sc. Computer Science}
 \newcommand{\thesisSupervisorOne}{Prof. Dr. Gerik Scheuermann}
-\newcommand{\thesisSupervisorTwo}{Dr. Thomas Wischgoll}
-\newcommand{\thesisSupervisorThree}{Dr. Baldwin Nsonga}
+\newcommand{\thesisSupervisorTwo}{Prof. Dr. Thomas Wischgoll}
+\newcommand{\thesisSupervisorThree}{Prof. Dr. Hans Haagen}
+\newcommand{\thesisSupervisorFour}{Dr. Baldwin Nsonga}
 
 \hypersetup{hidelinks, pdftitle={\docTitle}, pdfauthor={\thesisAuthor}}
 
-% An image that may be missing: a grey box instead of an error (as in the thesis).
+% An image that may be missing: a gray box instead of an error (as in the thesis).
 \newcommand{\maybegraphic}[2][width=0.9\linewidth]{%
   \IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][3cm][c]{0.8\linewidth}{\centering\small\color{gray}\itshape
   Missing image: \texttt{\detokenize{#2}}}}}}
@@ -69,14 +70,14 @@
 \begin{document}
 
 % =========================================================================
-% TITLE PAGE (the thesis's, with "Studienprotokoll" for "Masterarbeit")
+% TITLE PAGE (the thesis's, with "Study Protocol" for "Master's Thesis")
 % =========================================================================
 \newgeometry{top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm}
 \begin{titlepage}
   \centering
   \IfFileExists{img/leipzig-logo.png}{\includegraphics[width=0.38\linewidth]{img/leipzig-logo.png}\par}{}
   \vspace{0.6cm}
-  {\normalsize Universität Leipzig\\Fakultät für Mathematik und Informatik\\Institut für Informatik\par}
+  {\normalsize Leipzig University\\Faculty of Mathematics and Computer Science\\Institute of Computer Science\par}
   \vspace{1.2cm}
   {\LARGE\bfseries How Much Is \say{a Bit More}?\par}
   \vspace{0.3cm}
@@ -85,16 +86,17 @@
   % The liver ladder of one held-out patient: what a participant steps through.
   \maybegraphic[width=\linewidth, height=6.4cm, keepaspectratio]{img/ladder_grid.png}\par
   \vspace{0.9cm}
-  {\large Studienprotokoll\\[0.2em] {\normalsize zur Masterarbeit \emph{\thesisTitle}}\par}
+  {\large Study Protocol\\[0.2em] {\normalsize for the Master's thesis \emph{\thesisTitle}}\par}
   \vspace{0.6cm}
-  {\normalsize vorgelegt von\\[0.2em] {\large\bfseries \thesisAuthor}\\[0.1em] \thesisProgramme\par}
+  {\normalsize submitted by\\[0.2em] {\large\bfseries \thesisAuthor}\\[0.1em] \thesisProgram\par}
   \vfill
   {\normalsize
   \begin{tabular}{@{}r@{\quad}l@{}}
-    Betreuer: & \thesisSupervisorOne \\
-              & \thesisSupervisorTwo \\
-              & \thesisSupervisorThree \\[0.6em]
-              & Leipzig, \today
+    Supervising professor: & \thesisSupervisorOne \\
+    Further supervisors:   & \thesisSupervisorTwo \\
+                           & \thesisSupervisorThree \\
+                           & \thesisSupervisorFour \\[0.6em]
+                           & Leipzig, \today
   \end{tabular}\par}
 \end{titlepage}
 \restoregeometry
@@ -108,7 +110,7 @@
 
 The viewer turns spoken instructions such as \say{a bit less bone} into
 transfer-function edits by giving the named organ a target share of the
-image. How far \say{a bit}, the bare verb, \say{a lot} and \say{way} should
+image. How far \say{a bit,} the bare verb, \say{a lot,} and \say{way} should
 move it was set by hand. This study measures it: five participants step a
 slider through pre-rendered images until the image matches an instruction,
 and rate finished answers of the system, in about 15 minutes each.
@@ -165,7 +167,7 @@ or 3D viewers are noted on paper next to the code; nothing else is recorded.
   \item \textbf{Four CT scans} from the held-out set \texttt{val\_extra}
     (TotalSegmentator v2), never used in training or development.
   \item \textbf{Three organs large enough to judge}: bone, liver, soft tissue.
-    Kidneys, spleen and vessels occupy about 1\,\% of the image at most.
+    Kidneys, spleen, and vessels occupy about 1\,\% of the image at most.
   \item \textbf{Renders as the viewer shows them} (same camera and transfer
     function layout, \cref{fig:viewer}), pre-computed so every participant
     sees the same images.
@@ -176,16 +178,16 @@ or 3D viewers are noted on paper next to the code; nothing else is recorded.
   \maybegraphic[width=0.88\linewidth]{img/viewer.png}
   \caption[The viewer]{The viewer the instructions come from, after \say{a lot
     more bone} (policy answer, refined with a short search). The study uses the
-    same renderer, camera and pipeline, with pre-computed images.}
+    same renderer, camera, and pipeline, with pre-computed images.}
   \label{fig:viewer}
 \end{figure}
 
 \subsection{Part 1: Method of Adjustment}
 The left image is the start, the right image changes with a slider
 (\cref{fig:part1}); only the named organ changes, in opacity or, for
-brightness, in colour. The participant stops where the right image matches the
+brightness, in color. The participant stops where the right image matches the
 instruction and presses \emph{Enter}. The slider never starts on the start
-image, so nobody is anchored on \say{no change}. \Cref{tab:part1} lists the
+image, so nobody is anchored on \say{no change.} \Cref{tab:part1} lists the
 trials; they come in random order.
 
 \begin{figure}[tbp]
@@ -205,7 +207,7 @@ trials; they come in random order.
     \toprule
     Block & Instructions & Trials \\
     \midrule
-    Practice   & \say{more bone}, \say{less liver} (not analysed) & 2 \\
+    Practice   & \say{more bone,} \say{less liver} (not analyzed) & 2 \\
     Relative   & \emph{a bit / -- / a lot / way} $\times$ \emph{more / less} $\times$ 2 & 16 \\
     Absolute   & \emph{low / medium / high opacity for the \dots} & 3 \\
     Brightness & \emph{brighten / darken} $\times$ \emph{a bit / -- / a lot} & 6 \\
@@ -214,8 +216,8 @@ trials; they come in random order.
   \end{tabularx}
 \end{table}
 
-The fourth word, \say{way more / way less}, tests whether a level above
-\say{a lot} is needed; the parser currently maps \say{extremely}, \say{way} and
+The fourth word, \say{way more / way less,} tests whether a level above
+\say{a lot} is needed; the parser currently maps \say{extremely,} \say{way,} and
 \say{a lot} to the same value.
 
 \subsection{Part 2: Ratings}
@@ -244,7 +246,7 @@ executor. Each answer's attainment is stored, never shown.
     & Step & Minutes \\
     \midrule
     1 & Welcome, consent, code; one sentence of context: \say{you will tell a 3D
-        viewer how to change a CT rendering}, nothing about the numbers & 2 \\
+        viewer how to change a CT rendering,} nothing about the numbers & 2 \\
     2 & Part 1 including practice & 9 \\
     3 & Part 2 & 2 \\
     4 & Debrief: which words were hard to set, anything unclear & 2 \\
@@ -286,9 +288,9 @@ the measure can barely express it.
     participant, then the median over participants with a bootstrap 95\,\%
     interval, against the current value. Choices at a ladder end count as
     censored.
-  \item \textbf{Distinct levels:} do \say{a bit}, the bare word, \say{a lot}
+  \item \textbf{Distinct levels:} do \say{a bit,} the bare word, \say{a lot,}
     and \say{way} separate? Overlapping levels merge; if \say{way} sits clearly
-    above \say{a lot}, the parser gets a fourth level.
+    above \say{a lot,} the parser gets a fourth level.
   \item \textbf{Log scale:} the chosen change should not depend on how visible
     the organ was at the start (Spearman correlation near 0), as the task
     assumes.

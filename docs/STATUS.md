@@ -205,6 +205,12 @@ on another.
      vtk.js transfer function while in XR, where the custom ray marcher
      draws from its own 9×256 texture (vr_renderer.js); small after the
      `setNodes` fix.
+   - **TODO: re-measure the viewer's transfer-function update on the
+     desktop** (RTX 5080, `[viewer-timing]` in the browser console, warm
+     median). Only the value before the `setNodes` fix exists (1130 ms per
+     image), so the stage is missing from the thesis's latency table and
+     plot (`tab:sys-latency`, `fig:sys-latency` in `main.tex`): add it to
+     both.
 4. **Remaining evaluation pieces:** budget curve, per-stage training
    ablation, per-patient table and the planning ablation are done
    (2026-12-01, in `main.tex`). Planning from a zero residual is level with

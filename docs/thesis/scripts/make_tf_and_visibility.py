@@ -8,6 +8,9 @@
   view's rays in the compositing estimate (visibility.py), and the
   per-class visibility vector the learner sees.
 
+- panel_render.png, panel_ray_classes.png: the two images alone. main.tex
+  draws the curves and bars itself (pgfplots) and only includes these.
+
     .venv/bin/python docs/thesis/scripts/make_tf_and_visibility.py
 """
 import numpy as np
@@ -80,7 +83,7 @@ def ray_classes(model, params, view=0):
     return sums.argmax(dim=0).numpy(), accumulated[view].numpy(), sums.numpy()
 
 
-def visibility_figure(params, render, model):
+def ray_class_image(params, model):
     dominant, accumulated, _ = ray_classes(model, params)
     names = ["other"] + list(visibility.CLASSES)
     palette = np.array([class_colour(params, n) for n in names])
@@ -91,7 +94,18 @@ def visibility_figure(params, render, model):
     image = np.flipud(image)                                            # superior up, patient right on the left
     coverage = np.flipud(accumulated)
     rows, cols = np.where(coverage > 0.05)                              # crop to the body, as the rendering
-    image = image[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+    return image[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+
+
+def save_panels(params, render, model):
+    plt.imsave(f"{ts.FIG_DIR}/panel_render.png", render)
+    rays = ray_class_image(params, model).repeat(8, axis=0).repeat(8, axis=1)   # keeps the ray grid sharp in every PDF viewer
+    plt.imsave(f"{ts.FIG_DIR}/panel_ray_classes.png", np.clip(rays, 0.0, 1.0))
+
+
+def visibility_figure(params, render, model):
+    image = ray_class_image(params, model)
+    names = ["other"] + list(visibility.CLASSES)
     vis = model.features(params)["vis"]
     fig = plt.figure(figsize=(7.4, 3.2))
     grid = fig.add_gridspec(1, 3, width_ratios=[0.8, 0.8, 1.35], wspace=0.55)
@@ -125,6 +139,7 @@ def main():
     front = cameras_for_volume(volume, spacing)[0]
     render = ts.render_rgba(volume, params, spacing, front, None, labels)
     render = ts.crop(render, ts.crop_box([render], margin=6))
+    save_panels(params, render, model)
     tf_figure(params, render)
     visibility_figure(params, render, model)
 
