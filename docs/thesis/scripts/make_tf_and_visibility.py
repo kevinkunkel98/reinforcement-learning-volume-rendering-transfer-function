@@ -27,7 +27,7 @@ from views import cameras_for_volume
 
 SCAN = "ts_s0477"
 LABELS = {"skeleton": "skeleton", "lungs": "lungs", "heart": "heart", "vessels": "vessels", "liver": "liver",
-          "kidneys": "kidneys", "spleen": "spleen", "soft": "soft tissue", "other": "unlabelled"}
+          "kidneys": "kidneys", "spleen": "spleen", "soft": "soft tissue", "other": "unlabeled"}
 ROW_ORDER = ["lungs", "soft", "kidneys", "heart", "spleen", "liver", "vessels", "skeleton"]
 
 

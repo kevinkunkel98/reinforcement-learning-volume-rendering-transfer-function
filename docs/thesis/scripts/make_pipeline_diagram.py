@@ -96,7 +96,7 @@ def main():
     panel(ax, 0.5, 0.5, 99.5, 45, "2 · Use (per instruction)", USE_FACE)
     speech = box(ax, 2.5, 33, 22, 40.5, [("Speech / text", "b"), ("“more liver”", "i")])
     parser = box(ax, 26, 33, 46, 40.5, [("Parser", "b"), ("→ goal per organ", "")])
-    keep = box(ax, 54, 33, 76, 40.5, [("Keep repair", "b"), ("+ colour guard", "")])
+    keep = box(ax, 54, 33, 76, 40.5, [("Keep repair", "b"), ("+ color guard", "")])
     rend = box(ax, 80, 33, 97.5, 40.5, [("Rendering", "b"), ("browser / VR", "")])
     p1 = box(ax, 2.5, 13, 31, 28, [("Policy", "b"), ("one forward pass", ""), ("0 renders", "")],
              rl=True, number=POLICY)
